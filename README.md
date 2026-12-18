@@ -66,7 +66,7 @@ Kısayollar: R cevabı göster, N sonraki, B boyut atla, H panel.
 
 Yayına çıkmadan önce **10 bot izleyici ekle** ve hediye düğmeleriyle her şeyi dene.
 
-**TikTok'un üstüne çizdikleri:** TikTok, izleyicinin ekranında üst banda (yayıncı adı, izleyici sayısı), sol alta (yorumlar) ve en alta (yorum/hediye çubuğu) kendi arayüzünü koyar. Oyun buna göre düzenlendi: takım puanları, hediye ve beğeni hedefleri, soru ve hediye güçleri bu alanların dışında kalır. Panelde **TikTok arayüzünü göster** işaretliyken bu alanlar oyunun üstünde koyu kutular olarak görünür. Bu kılavuz yaklaşıktır ve **Yayın görünümü**'nde hiç çizilmez, yani yayına çıkmaz.
+**TikTok'un üstüne çizdikleri:** TikTok, izleyicinin ekranında üst banda (yayıncı adı, izleyici sayısı), sol alta (yorumlar) ve en alta (yorum/hediye çubuğu) kendi arayüzünü koyar. Oyun buna göre düzenlendi: takım puanları, hediye ve beğeni hedefleri, soru kartı ve sahne (cevap alanları tek sırada) yorum bandının üstünde biter. Yorumların sağında kalan şeritte taht kartı, dönen hediye gücü kartı ve henüz cevap vermeyenlerin beklediği alan durur; karakterler sahneye giderken yorumların üstünden geçmez. Kalabalıkta her alanda sınırlı sayıda karakter görünür, fazlası "+N kişi" yazar; isim etiketleri birbirine binmez ve yorum yazan izleyicinin karakteri birkaç saniye etiketiyle öne çıkar. Panelde **TikTok arayüzünü göster** işaretliyken bu alanlar oyunun üstünde koyu kutular olarak görünür. Bu kılavuz yaklaşıktır ve **Yayın görünümü**'nde hiç çizilmez, yani yayına çıkmaz.
 
 ## Sorular
 

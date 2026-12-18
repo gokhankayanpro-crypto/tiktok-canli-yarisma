@@ -249,17 +249,22 @@ const TIERS = [[20000, 'Elmas', '#22d3ee', '#0e7490'], [5000, 'Altın', '#ffd23f
 // TikTok LIVE kendi arayüzünü üst banda (yayıncı, izleyici sayısı), sol alta (yorumlar) ve en alta (yorum/hediye çubuğu) çizer.
 // Puanlar, soru ve güçler bu bantların dışında kalır; SAFE yalnızca panelde gösterilen kılavuz içindir.
 const SAFE = {top: 160, cmt: [0, 820, 460, 1180], bar: 1180};
-const ST = {x: 360, y: 878, rx: 330, ry: 206, th: 42};
-const LAY = {
-  2: {r: [135, 84], p: [[-160, -42], [160, -42]]},
-  3: {r: [100, 62], p: [[-200, -12], [0, -92], [200, -12]]},
-  4: {r: [94, 54], p: [[-122, -96], [122, -96], [-214, 14], [214, 14]]}
+// Yerleşim (720x1280), yukarıdan aşağı: takım çubuğu, hedefler, soru kartı, ipucu, sahne.
+// Sahne yorum bandının (y 820) üstünde biter; sağ şerit (x 476+) taht, hediye gücü ve bekleyenlere ayrılmıştır.
+const TOPY = SAFE.top + 6, GOALY = TOPY + 52;             // 166 takım çubuğu, 218 hediye/beğeni
+const B = {x: 28, y: GOALY + 42, w: 664, h: 290};          // 260–550 soru kartı
+const HY = B.y + B.h + 8;                                  // 558–598 ipucu ve bildirimler
+const ST = {x: 360, y: 740, rx: 336, ry: 76, th: 24};      // 664–840 sahne (yuvarlak köşeli platform)
+const LAY = {                                              // cevap alanları sahnede tek sıra
+  2: {r: [140, 50], p: [[-158, 0], [158, 0]]},
+  3: {r: [100, 50], p: [[-222, 0], [0, 0], [222, 0]]},
+  4: {r: [74, 46], p: [[-246, 0], [-82, 0], [82, 0], [246, 0]]}
 };
+const SIDE = {x: 476, y: 846, w: 228};                     // 846–942 taht, 948–994 hediye gücü
+const HOME = {x: 590, y: 1128, rx: 100, ry: 26};           // bekleyenler, 1158–1178 etiketi
+const CAP = {home: 10, lobby: 30, pad: {2: 18, 3: 14, 4: 10}}; // ekranda en fazla kaç karakter
+const LANE = 812, LANE_X = 500;                            // sahne/bekleme geçişi: x 500'ün sağından, y 812'den
 const EMO = /^(.*?):\s*([\p{Extended_Pictographic}\uFE0F\u200D\s]+)$/u;
-const NEU = {x: 0, y: 124, rx: 150, ry: 52};
-const B = {x: 28, y: 270, w: 664, h: 336};
-const TOPY = SAFE.top + 8, GOALY = TOPY + 58; // takım çubuğu ve hediye/beğeni satırı
-const HY = B.y + B.h + 8, ROW = HY + 52; // ipucu satırı ve dünya/güç satırı
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const SKIN = ['#f8d5b8', '#eab68f', '#c98b5e', '#8d5a3b', '#f3c9a5'];
 const HAIR = ['#2b1d16', '#5a3a22', '#b8742c', '#1c1c28', '#e2b04a', '#7a2f1f', '#d65a8a'];
@@ -589,7 +594,8 @@ function roomy(cx0, cy0, rx, ry, f, me) {
   }
   return best;
 }
-function home(me) { return roomy(ST.x + NEU.x, ST.y + NEU.y, NEU.rx, NEU.ry, .88, me); }
+// Bekleme yeri: yarışma başlamadan sahnede, başladıktan sonra sağ alttaki bekleme alanında
+function home(me) { return S.phase === 'lobby' ? roomy(ST.x, ST.y + 4, ST.rx - 50, ST.ry - 22, .92, me) : roomy(HOME.x, HOME.y, HOME.rx, HOME.ry, .88, me); }
 function spot(i, me) { const L = LAY[S.q.opts.length], [px, py] = L.p[i]; return roomy(ST.x + px, ST.y + py, L.r[0], L.r[1], .8, me); }
 function balance() { let a = 0, b = 0; for (const p of S.players.values()) if (p.team) b++; else a++; return a <= b ? 0 : 1; }
 function join(u) {
@@ -598,7 +604,7 @@ function join(u) {
   const h = hash(u.id), [x, y] = home(), r = recP(u.id, u.name), d0 = today(), back = r.g > 0 || (r.ld && r.ld !== d0);
   if (r.ld !== d0) { r.days = (r.days || 0) + 1; r.ld = d0; }
   p = {id: u.id, name: clip(u.name), bot: !!u.bot, score: 0, streak: 0, ans: -1, at: 0, joker: false, shield: false, out: false, played: false,
-    coins: 0, mc: 0, team: balance(), nt: null, lv: lvl(r.xp), x, y, tx: x, ty: y, ph: Math.random() * 6, pop: 0, fall: -1, jump: 0, heart: 0, glow: 0,
+    coins: 0, mc: 0, team: balance(), nt: null, lv: lvl(r.xp), x, y, tx: x, ty: y, ph: Math.random() * 6, pop: 0, fall: -1, jump: 0, heart: 0, glow: 0, act: S.time,
     bAt: 0, bPick: 0, bG: null, skin: pick(SKIN, h, 0), hair: pick(HAIR, h, 4), shirt: pick(SHIRT, h, 8), pants: pick(PANTS, h, 12), style: (h >>> 16) % 3};
   if (cfg.mode === 'elim' && S.started && /question|reveal|board/.test(S.phase) && !(S.q && S.q.vote)) { p.out = true; p.fall = 1; }
   S.players.set(u.id, p);
@@ -625,7 +631,7 @@ function parseTeam(t) {
 function choose(p, i) {
   if (S.phase !== 'question' || p.out || !S.q || i < 0 || i >= S.q.opts.length || S.removed.has(i) || p.ans === i || frozen(p)) return;
   if (p.ans < 0 && !S.q.vote) { addXP(p, 5); p.played = true; }
-  p.ans = i; p.at = S.t; [p.tx, p.ty] = spot(i, p);
+  p.ans = i; p.at = S.t; p.act = S.time; [p.tx, p.ty] = spot(i, p);
 }
 function revive(p) {
   if (!p.out || cfg.mode !== 'elim' || S.phase === 'match') return false;
@@ -753,6 +759,7 @@ function onEvent(m) {
     return;
   }
   const isNew = !S.players.has(u.id), p = join(u);
+  if (m.type !== 'like') p.act = S.time; // son hareket: karakter bir süre görünür ve isim etiketi öncelik alır
   if (m.type === 'chat') {
     const t = parseTeam(m.text);
     if (t >= 0) { if (isNew) p.team = t; else setTeam(p, t); }
@@ -993,8 +1000,11 @@ function update(dt) {
     if (p.glow > 0) p.glow -= dt;
     if (p.fall >= 0 && p.fall < 1) p.fall = Math.min(1, p.fall + dt * 1.3);
     if (p.fall < 0 && !frozen(p)) {
-      const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = 260 * dt;
-      if (d > v) { p.x += dx / d * v; p.y += dy / d * v; } else { p.x = p.tx; p.y = p.ty; }
+      // Sahne ile bekleme alanı arasında yürürken TikTok yorumlarının (sol alt) üstünden geçme: önce sağ şeritte dikey yürü
+      let gx = p.tx, gy = p.ty;
+      if ((p.y > LANE) !== (gy > LANE)) { gx = Math.max(p.x, LANE_X); gy = p.y > LANE ? LANE - 2 : LANE + 2; }
+      const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy), v = 260 * dt;
+      if (d > v) { p.x += dx / d * v; p.y += dy / d * v; } else { p.x = gx; p.y = gy; }
     }
   }
   // Bildirimler ipucu satırında sırayla gösterilir; sıra uzarsa hızlanır
@@ -1175,14 +1185,23 @@ function qBoard() {
   if (!rv) { const s = Math.ceil(Math.max(0, S.t)); g.fillStyle = s <= 5 ? '#e11d48' : '#141a33'; g.font = `800 30px ${F}`; g.fillText(`${s} sn`, x + w - 30, y + 40); }
   else { g.fillStyle = '#15803d'; g.font = `800 21px ${F}`; g.fillText(q.vote ? `${S.last.ok} oy` : `${S.last.ok} doğru, ${S.last.bad} yanlış`, x + w - 30, y + 40); }
   g.fillStyle = '#141a33'; g.textAlign = 'center';
-  if (q.audio) { const T = fit(q.q, w - 70, 2, 36, 24); lines(T, x + w / 2, y + 86, T.s * 1.1); drawMusic(x + w / 2, y + 156); }
-  else if (EMO.test(q.q)) {
-    const [, a, b] = q.q.match(EMO), T = fit(a, w - 70, 1, 34, 22); lines(T, x + w / 2, y + 86, 34);
-    let fs = 60; g.font = `${fs}px ${F}`; const ew = g.measureText(b.trim()).width; if (ew > w - 70) { fs = Math.floor(fs * (w - 70) / ew); g.font = `${fs}px ${F}`; }
-    g.fillText(b.trim(), x + w / 2, y + 148);
+  if (q.audio) {
+    const T = fit(q.q, w - 70, 2, 32, 22); lines(T, x + w / 2, y + 84, T.s * 1.1);
+    g.save(); g.translate(x + w / 2, y + 140); g.scale(.72, .72); drawMusic(0, 0); g.restore();
   }
-  else { const T = fit(q.q, w - 70, 3, 40, 24); lines(T, x + w / 2, y + 122, T.s * 1.1); }
-  const cols = n === 4 ? 2 : n, rows = n === 4 ? 2 : 1, gap = 10, cw = (w - 48 - gap * (cols - 1)) / cols, top = y + 194, ch = rows === 2 ? 52 : 110;
+  else if (EMO.test(q.q)) {
+    const [, a, b] = q.q.match(EMO), T = fit(a, w - 70, 1, 32, 22); lines(T, x + w / 2, y + 80, 32);
+    let fs = 50; g.font = `${fs}px ${F}`; const ew = g.measureText(b.trim()).width; if (ew > w - 70) { fs = Math.floor(fs * (w - 70) / ew); g.font = `${fs}px ${F}`; }
+    g.fillText(b.trim(), x + w / 2, y + 132);
+  }
+  else {
+    // Önce iki satıra büyük yazıyla sığdır; olmazsa üç satıra daha küçük yazıyla
+    let T = null;
+    for (let s = 34; s >= 26 && !T; s -= 2) { g.font = `800 ${s}px ${F}`; const L = wrap(q.q, w - 70); if (L.length <= 2 && L.every(l => g.measureText(l).width <= w - 70)) T = {s, L}; }
+    if (!T) T = fit(q.q, w - 70, 3, 26, 18);
+    g.font = `800 ${T.s}px ${F}`; lines(T, x + w / 2, y + 112, T.s * 1.12);
+  }
+  const cols = n === 4 ? 2 : n, rows = n === 4 ? 2 : 1, gap = 10, cw = (w - 48 - gap * (cols - 1)) / cols, top = y + 174, ch = rows === 2 ? 40 : 86;
   const cnt = q.opts.map(() => 0), tc = [q.opts.map(() => 0), q.opts.map(() => 0)];
   for (const p of S.players.values()) if (!p.out && p.ans >= 0) { cnt[p.ans]++; tc[p.team][p.ans]++; }
   const maj = q.kind === 'takim' && cfg.teams ? tc.map(a => Math.max(...a) > 0 ? a.indexOf(Math.max(...a)) : -1) : [-1, -1];
@@ -1192,18 +1211,18 @@ function qBoard() {
     g.globalAlpha = dim ? .32 : 1;
     g.fillStyle = COL[i]; rr(X, Y, cw, ch, 16);
     if (ok) { g.strokeStyle = '#15803d'; g.lineWidth = 6; g.beginPath(); g.roundRect(X - 3, Y - 3, cw + 6, ch + 6, 18); g.stroke(); }
-    g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(X + 30, Y + ch / 2, 19, 0, 7); g.fill();
-    g.fillStyle = DK[i]; g.font = `800 24px ${F}`; g.textAlign = 'center'; g.fillText(ok ? '✓' : LET[i], X + 30, Y + ch / 2 + 1);
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(X + 30, Y + ch / 2, Math.min(19, ch / 2 - 3), 0, 7); g.fill();
+    g.fillStyle = DK[i]; g.font = `800 ${rows === 2 ? 21 : 24}px ${F}`; g.textAlign = 'center'; g.fillText(ok ? '✓' : LET[i], X + 30, Y + ch / 2 + 1);
     g.fillStyle = TXT[i]; g.textAlign = 'left';
-    const T2 = fit(q.opts[i], cw - 76, rows === 2 ? 2 : 3, 26, 16); lines(T2, X + 58, Y + ch / 2 + 1, T2.s * 1.08);
+    const T2 = fit(q.opts[i], cw - 76 - (rows === 2 ? 40 : 0), rows === 2 ? 1 : 3, 24, 14); lines(T2, X + 58, Y + ch / 2 + 1, T2.s * 1.08);
     g.globalAlpha = 1;
     if (!S.removed.has(i)) { g.font = `800 20px ${F}`; const t = String(cnt[i]), tw = Math.max(38, g.measureText(t).width + 20); g.fillStyle = '#141a33'; rr(X + cw - tw - 6, Y - 14, tw, 30, 15); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, X + cw - tw / 2 - 6, Y + 1); }
-    maj.forEach((m, t) => { if (m === i) { g.fillStyle = TEAM[t].c; rr(X + 8 + t * 34, Y + ch - 22, 30, 18, 9); g.fillStyle = '#fff'; g.font = `800 12px ${F}`; g.textAlign = 'center'; g.fillText(t ? 'M' : 'K', X + 23 + t * 34, Y + ch - 12); } });
+    maj.forEach((m, t) => { if (m === i) { g.fillStyle = TEAM[t].c; rr(X + 8 + t * 36, Y - 12, 32, 22, 11); g.fillStyle = '#fff'; g.font = `800 13px ${F}`; g.textAlign = 'center'; g.fillText(t ? 'M' : 'K', X + 24 + t * 36, Y); } });
   }
-  const bx = x + 30, by = y + h - 20, bw = w - 60;
-  g.fillStyle = '#e6e9f7'; rr(bx, by, bw, 10, 5);
-  if (!rv) { g.fillStyle = S.t <= 5 ? '#e11d48' : '#ffb020'; rr(bx, by, Math.max(10, bw * Math.max(0, S.t / q.dur)), 10, 5); }
-  else { g.fillStyle = '#22c55e'; rr(bx, by, bw, 10, 5); }
+  const bx = x + 30, by = y + h - 18, bw = w - 60;
+  g.fillStyle = '#e6e9f7'; rr(bx, by, bw, 8, 4);
+  if (!rv) { g.fillStyle = S.t <= 5 ? '#e11d48' : '#ffb020'; rr(bx, by, Math.max(8, bw * Math.max(0, S.t / q.dur)), 8, 4); }
+  else { g.fillStyle = '#22c55e'; rr(bx, by, bw, 8, 4); }
 }
 function drawMusic(cx0, cy0) {
   const on = au && !au.paused;
@@ -1228,35 +1247,35 @@ function allTime(n) { return Object.entries(REC.p).filter(([, r]) => r.sc > 0).s
 function lobbyBoard() {
   const {x, y, w} = B;
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#141a33';
-  const TT = fit(cfg.title || 'Canlı bilgi yarışması', w - 60, 1, 44, 28); lines(TT, x + w / 2, y + 50, 44);
+  const TT = fit(cfg.title || 'Canlı bilgi yarışması', w - 60, 1, 40, 26); lines(TT, x + w / 2, y + 44, 40);
   const rows = [[COL[0], 'A', 'Cevap için yoruma A, B, C ya da D yaz'],
     cfg.teams ? [TEAM[1].c, '⚑', 'Takımını seç: kırmızı ya da mavi yaz'] : [COL[2], '+', 'Herhangi bir yorumla oyuna katıl'],
     ['#d97706', '★', 'Hediyeler takıma puan, güç ve taht getirir'],
     ['#ec5bb8', '♥', `Beğen: bonus açılır · takip et: +${cfg.followPts} puan`]];
   rows.forEach(([c, s, t], i) => {
-    const Y = y + 100 + i * 42;
-    g.fillStyle = c; g.beginPath(); g.arc(x + 56, Y, 18, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.font = `800 19px ${F}`; g.textAlign = 'center'; g.fillText(s, x + 56, Y + 1);
-    g.fillStyle = '#2a3157'; g.textAlign = 'left'; const T = fit(t, w - 110, 1, 23, 16, 700); lines(T, x + 86, Y + 1, 24);
+    const Y = y + 90 + i * 38;
+    g.fillStyle = c; g.beginPath(); g.arc(x + 56, Y, 16, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = `800 17px ${F}`; g.textAlign = 'center'; g.fillText(s, x + 56, Y + 1);
+    g.fillStyle = '#2a3157'; g.textAlign = 'left'; const T = fit(t, w - 110, 1, 21, 15, 700); lines(T, x + 84, Y + 1, 22);
   });
   const best = allTime(3);
   g.textAlign = 'center';
   if (best.length) {
-    g.fillStyle = '#8b5cf6'; g.font = `800 19px ${F}`; g.fillText('Tüm zamanların en iyileri', x + w / 2, y + 268);
-    g.fillStyle = '#141a33'; const T = fit(best.map((r, i) => `${i + 1}. ${r.n} ${fmt(r.sc)}`).join('   '), w - 60, 1, 22, 15); lines(T, x + w / 2, y + 294, 22);
-  } else { g.fillStyle = '#1a36b8'; g.font = `800 30px ${F}`; g.fillText(S.players.size ? `${S.players.size} oyuncu hazır` : 'Oyuncular bekleniyor', x + w / 2, y + 280); }
-  g.fillStyle = '#5b6390'; const T2 = fit(`Dünya: ${TH().n}${cfg.teams && (REC.tw[0] || REC.tw[1]) ? ` · Takım galibiyetleri ${REC.tw[0]} – ${REC.tw[1]}` : ' · Yayıncı başlatınca ilk soru gelir'}`, w - 60, 1, 18, 13, 700); lines(T2, x + w / 2, y + 318, 18);
+    g.fillStyle = '#8b5cf6'; g.font = `800 18px ${F}`; g.fillText('Tüm zamanların en iyileri', x + w / 2, y + 232);
+    g.fillStyle = '#141a33'; const T = fit(best.map((r, i) => `${i + 1}. ${r.n} ${fmt(r.sc)}`).join('   '), w - 60, 1, 20, 14); lines(T, x + w / 2, y + 254, 20);
+  } else { g.fillStyle = '#1a36b8'; g.font = `800 28px ${F}`; g.fillText(S.players.size ? `${S.players.size} oyuncu hazır` : 'Oyuncular bekleniyor', x + w / 2, y + 240); }
+  g.fillStyle = '#5b6390'; const T2 = fit(`Dünya: ${TH().n} (${S.dim + 1}/${THEMES.length})${cfg.teams && (REC.tw[0] || REC.tw[1]) ? ` · Takım galibiyetleri ${REC.tw[0]} – ${REC.tw[1]}` : ' · Yayıncı başlatınca ilk soru gelir'}`, w - 60, 1, 16, 12, 700); lines(T2, x + w / 2, y + 274, 16);
 }
 function ranked() { return [...S.players.values()].sort((a, b) => (a.out - b.out) || (b.score - a.score)); }
 function rankBoard() {
   const {x, y, w} = B, top = ranked().slice(0, 5), max = Math.max(1, ...top.map(p => p.score)), nk = S.qn < cfg.matchLen ? roundKind(S.qn + 1) : 'normal';
-  g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#141a33'; g.font = `800 32px ${F}`; g.fillText('Sıralama', x + 30, y + 44);
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#141a33'; g.font = `800 30px ${F}`; g.fillText('Sıralama', x + 30, y + 38);
   g.textAlign = 'right'; g.fillStyle = KIND[nk] ? KIND[nk][2] : '#5b6390'; g.font = `800 18px ${F}`;
-  g.fillText(`${KIND[nk] ? 'Sırada: ' + KIND[nk][3] + ' · ' : `Maç ${S.match} · ${S.qn}/${cfg.matchLen} · `}` + (cfg.auto ? `${Math.max(1, Math.ceil(S.t))} sn` : 'yayıncı başlatır'), x + w - 30, y + 46);
-  if (!top.length) { g.textAlign = 'center'; g.fillStyle = '#5b6390'; g.font = `700 24px ${F}`; g.fillText('Henüz oyuncu yok', x + w / 2, y + 200); return; }
+  g.fillText(`${KIND[nk] ? 'Sırada: ' + KIND[nk][3] + ' · ' : `Maç ${S.match} · ${S.qn}/${cfg.matchLen} · `}` + (cfg.auto ? `${Math.max(1, Math.ceil(S.t))} sn` : 'yayıncı başlatır'), x + w - 30, y + 40);
+  if (!top.length) { g.textAlign = 'center'; g.fillStyle = '#5b6390'; g.font = `700 24px ${F}`; g.fillText('Henüz oyuncu yok', x + w / 2, y + 160); return; }
   top.forEach((p, i) => {
-    const Y = y + 98 + i * 50, bx = x + 290, bw = w - 290 - 120;
-    g.fillStyle = i ? '#e6e9f7' : '#ffc233'; g.beginPath(); g.arc(x + 50, Y, 20, 0, 7); g.fill();
+    const Y = y + 82 + i * 42, bx = x + 290, bw = w - 290 - 120;
+    g.fillStyle = i ? '#e6e9f7' : '#ffc233'; g.beginPath(); g.arc(x + 50, Y, 17, 0, 7); g.fill();
     g.fillStyle = '#141a33'; g.textAlign = 'center'; g.font = `800 20px ${F}`; g.fillText(i + 1, x + 50, Y + 1);
     g.textAlign = 'left'; g.font = `800 22px ${F}`; g.fillStyle = p.out ? '#9aa1c0' : cfg.teams ? TEAM[p.team].d : '#141a33'; g.fillText(p.name, x + 82, Y + 1);
     g.font = `700 15px ${F}`; g.fillStyle = '#8b5cf6'; g.fillText(`Sv ${p.lv}`, x + 232, Y + 2);
@@ -1268,17 +1287,17 @@ function rankBoard() {
 function matchBoard() {
   const {x, y, w} = B, r = S.res || {};
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#5b6390'; g.font = `800 24px ${F}`; g.fillText(`Maç ${S.match} bitti`, x + w / 2, y + 36);
+  g.fillStyle = '#5b6390'; g.font = `800 22px ${F}`; g.fillText(`Maç ${S.match} bitti`, x + w / 2, y + 32);
   let head = 'Maçın yıldızı', col = '#e11d48';
   if (cfg.teams) { if (r.team >= 0) { head = `${TEAM[r.team].n} takım kazandı!`; col = TEAM[r.team].c; } else head = 'Berabere!'; }
-  g.fillStyle = col; const T = fit(head, w - 60, 1, 50, 30); lines(T, x + w / 2, y + 90, 50);
-  if (cfg.teams) { g.fillStyle = '#141a33'; g.font = `800 24px ${F}`; g.fillText(`${fmt(S.team[0])}  –  ${fmt(S.team[1])}`, x + w / 2, y + 136); }
+  g.fillStyle = col; const T = fit(head, w - 60, 1, 46, 28); lines(T, x + w / 2, y + 78, 46);
+  if (cfg.teams) { g.fillStyle = '#141a33'; g.font = `800 22px ${F}`; g.fillText(`${fmt(S.team[0])}  –  ${fmt(S.team[1])}`, x + w / 2, y + 120); }
   g.fillStyle = '#141a33';
-  const T2 = fit(r.mvp ? `Maçın yıldızı: ${r.mvp.name} · ${fmt(r.mvp.score)} puan` : 'Bu maçta puan alan olmadı', w - 60, 1, 26, 16); lines(T2, x + w / 2, y + 182, 26);
-  if (r.sup) { g.fillStyle = '#c026d3'; const T3 = fit(`En büyük destek: ${r.sup.name} · ${fmt(r.sup.c)} jeton`, w - 60, 1, 24, 15); lines(T3, x + w / 2, y + 222, 24); }
-  if (cfg.teams) { g.fillStyle = '#5b6390'; g.font = `700 19px ${F}`; g.fillText(`Takım galibiyetleri: Kırmızı ${REC.tw[0] || 0} – ${REC.tw[1] || 0} Mavi`, x + w / 2, y + 262); }
-  g.fillStyle = '#1a36b8'; g.font = `800 21px ${F}`;
-  g.fillText(!cfg.auto ? 'Yeni maçı yayıncı başlatır' : cfg.vote ? `${Math.max(1, Math.ceil(S.t))} sn sonra sonraki konuyu sen seçiyorsun` : `Yeni maç ${Math.max(1, Math.ceil(S.t))} sn sonra`, x + w / 2, y + 306);
+  const T2 = fit(r.mvp ? `Maçın yıldızı: ${r.mvp.name} · ${fmt(r.mvp.score)} puan` : 'Bu maçta puan alan olmadı', w - 60, 1, 24, 15); lines(T2, x + w / 2, y + 160, 24);
+  if (r.sup) { g.fillStyle = '#c026d3'; const T3 = fit(`En büyük destek: ${r.sup.name} · ${fmt(r.sup.c)} jeton`, w - 60, 1, 22, 14); lines(T3, x + w / 2, y + 196, 22); }
+  if (cfg.teams) { g.fillStyle = '#5b6390'; g.font = `700 17px ${F}`; g.fillText(`Takım galibiyetleri: Kırmızı ${REC.tw[0] || 0} – ${REC.tw[1] || 0} Mavi`, x + w / 2, y + 230); }
+  g.fillStyle = '#1a36b8'; g.font = `800 20px ${F}`;
+  g.fillText(!cfg.auto ? 'Yeni maçı yayıncı başlatır' : cfg.vote ? `${Math.max(1, Math.ceil(S.t))} sn sonra sonraki konuyu sen seçiyorsun` : `Yeni maç ${Math.max(1, Math.ceil(S.t))} sn sonra`, x + w / 2, y + 264);
 }
 function drawHint() {
   const y = HY;
@@ -1287,86 +1306,106 @@ function drawHint() {
   const tt = S.toasts[0];
   if (tt) {
     const a = Math.max(0, Math.min(1, (3 - tt.t) * 6, tt.t * 4)), s = RM.matches ? 1 : .9 + .1 * Math.min(1, (3 - tt.t) * 8);
-    const T = fit(tt.text, 600, 1, 24, 15), w = Math.min(664, g.measureText(T.L[0]).width + 48);
-    g.save(); g.globalAlpha = a; g.translate(W / 2, y + 22); g.scale(s, s);
-    g.fillStyle = 'rgba(6,14,70,.35)'; rr(-w / 2 + 2, -18, w, 44, 22);
-    g.fillStyle = tt.col; rr(-w / 2, -22, w, 44, 22); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.roundRect(-w / 2 + 1.5, -20.5, w - 3, 41, 20.5); g.stroke();
+    const T = fit(tt.text, 600, 1, 23, 15), w = Math.min(664, g.measureText(T.L[0]).width + 48);
+    g.save(); g.globalAlpha = a; g.translate(W / 2, y + 20); g.scale(s, s);
+    g.fillStyle = 'rgba(6,14,70,.35)'; rr(-w / 2 + 2, -16, w, 40, 20);
+    g.fillStyle = tt.col; rr(-w / 2, -20, w, 40, 20); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.roundRect(-w / 2 + 1.5, -18.5, w - 3, 37, 18.5); g.stroke();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(T.L[0], 0, 1);
     g.restore();
     return;
   }
   if (S.phase === 'question' && S.q) {
     const act = S.q.opts.map((_, i) => i).filter(i => !S.removed.has(i)), lbl = S.q.vote ? 'Oy vermek için yaz' : 'Cevap için yorum yaz';
-    g.font = `800 22px ${F}`; const lw = g.measureText(lbl).width, w = lw + 34 + act.length * 46;
+    g.font = `800 21px ${F}`; const lw = g.measureText(lbl).width, w = lw + 34 + act.length * 42;
     let X = W / 2 - w / 2;
-    g.fillStyle = '#fff'; rr(X, y, w, 44, 22);
-    g.fillStyle = '#141a33'; g.textAlign = 'left'; g.fillText(lbl, X + 18, y + 23);
+    g.fillStyle = '#fff'; rr(X, y, w, 40, 20);
+    g.fillStyle = '#141a33'; g.textAlign = 'left'; g.fillText(lbl, X + 18, y + 21);
     X += lw + 28;
-    for (const i of act) { g.fillStyle = COL[i]; g.beginPath(); g.arc(X + 20, y + 22, 17, 0, 7); g.fill(); g.fillStyle = TXT[i]; g.textAlign = 'center'; g.fillText(LET[i], X + 20, y + 23); X += 46; }
+    for (const i of act) { g.fillStyle = COL[i]; g.beginPath(); g.arc(X + 18, y + 20, 15, 0, 7); g.fill(); g.fillStyle = TXT[i]; g.textAlign = 'center'; g.fillText(LET[i], X + 18, y + 21); X += 42; }
     return;
   }
   let t, c = '#1a36b8', b = 'rgba(255,255,255,.95)';
   if (S.phase === 'reveal' && S.q) { t = S.q.vote ? `Sonraki konu: ${S.q.opts[S.q.c]}` : `Doğru cevap: ${LET[S.q.c]}`; c = '#fff'; b = S.q.vote ? '#0ea5e9' : '#16a34a'; }
   else {
     const cta = ['Katılmak için yoruma bir şey yaz', cfg.teams && 'Takımını seç: kırmızı ya da mavi yaz', 'Ekrana dokun, beğeni çubuğunu doldur',
-      cfg.followPts && `Takip et: +${cfg.followPts} puan`, 'Yayının en büyük destekçisi tahta oturur', cfg.teams ? 'Hediyeler takımına puan ve güç verir' : 'Hediyeler oyunda güç verir'].filter(Boolean);
+      cfg.followPts && `Takip et: +${cfg.followPts} puan`, 'Yayının en büyük destekçisi tahta oturur', cfg.teams ? 'Hediyeler takımına puan ve güç verir' : 'Hediyeler oyunda güç verir',
+      `Dünya: ${TH().n} (${S.dim + 1}/${THEMES.length}) · hediye hedefleri yeni dünyayı açar`].filter(Boolean);
     t = cta[Math.floor(S.time / 4) % cta.length];
   }
-  const T = fit(t, 600, 1, 22, 15); const w = Math.min(640, g.measureText(T.L[0]).width + 40);
-  g.fillStyle = b; rr(W / 2 - w / 2, y, w, 44, 22); g.fillStyle = c; g.textAlign = 'center'; g.fillText(T.L[0], W / 2, y + 23);
+  const T = fit(t, 600, 1, 21, 14); const w = Math.min(640, g.measureText(T.L[0]).width + 40);
+  g.fillStyle = b; rr(W / 2 - w / 2, y, w, 40, 20); g.fillStyle = c; g.textAlign = 'center'; g.fillText(T.L[0], W / 2, y + 21);
 }
-function drawDimBadge() {
-  const th = TH(), t = `${th.n} · ${S.dim + 1}/${THEMES.length}`, x = 28, y = ROW, h = 36;
-  g.font = `800 17px ${F}`; const w = g.measureText(t).width + 50;
-  g.fillStyle = 'rgba(6,14,70,.55)'; rr(x, y, w, h, h / 2);
-  const gr = g.createLinearGradient(x + 8, y + 8, x + 28, y + 28); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
-  g.fillStyle = gr; g.beginPath(); g.arc(x + 19, y + h / 2, 10, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, x + 36, y + h / 2 + 1);
-  return w;
+// Taht figürü; (0,0) koltuğun tabanı. Kart içinde küçültülerek çizilir.
+function drawThroneFig(th) {
+  g.fillStyle = 'rgba(180,83,9,.25)'; ell(0, 6, 50, 10); g.fill();
+  g.fillStyle = '#b45309'; rr(-36, -96, 72, 86, 16); g.fillStyle = '#ffd23f'; rr(-30, -90, 60, 76, 12);
+  for (const dx of [-24, 0, 24]) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(dx, -98, 6, 0, 7); g.fill(); }
+  if (th) {
+    g.fillStyle = cfg.teams ? TEAM[th.team].c : '#f97316'; rr(-12, -52, 24, 28, 9);
+    g.fillStyle = th.skin; g.beginPath(); g.arc(0, -64, 14, 0, 7); g.fill();
+    g.fillStyle = th.hair; g.beginPath(); g.arc(0, -66, 14.6, Math.PI, 0); g.fill();
+    g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(-5, -62, 2, 0, 7); g.fill(); g.beginPath(); g.arc(5, -62, 2, 0, 7); g.fill();
+    crownIcon(0, -112 - S.beat * 3);
+  }
+  g.fillStyle = '#b91c1c'; rr(-40, -26, 80, 18, 8); g.fillStyle = '#b45309'; rr(-36, -10, 10, 14, 3); rr(26, -10, 10, 14, 3);
 }
-// Hediye güçleri: eskiden en altta 6 küçük kutuydu (TikTok çubuğunun altında, telefonda okunmuyordu); şimdi tek, büyük ve dönen etiket
-function drawPower(x0) {
+// Sağ şerit: TikTok yorumlarının sağında kalan, hiçbir şeyin üstüne binmediği alan
+function drawSide() {
+  const {x, y, w} = SIDE, th = S.throne, h = 96;
+  // Taht kartı
+  g.fillStyle = 'rgba(6,14,70,.35)'; rr(x + 3, y + 5, w, h, 18);
+  if (th) { const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#fff6d6'); gr.addColorStop(1, '#ffd96a'); g.fillStyle = gr; }
+  else g.fillStyle = 'rgba(255,255,255,.92)';
+  rr(x, y, w, h, 18);
+  g.strokeStyle = th ? '#d97706' : 'rgba(180,83,9,.35)'; g.lineWidth = th ? 4 + 2 * S.beat : 2; g.beginPath(); g.roundRect(x + 2, y + 2, w - 4, h - 4, 16); g.stroke();
+  g.save(); g.translate(x + 46, y + h - 10); g.scale(.58, .58); g.globalAlpha = th ? 1 : .45; drawThroneFig(th); g.restore();
+  const tx = x + 88, tw = w - 98;
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillStyle = '#b45309'; g.font = `800 14px ${F}`; g.fillText('TAHT', tx, y + 20);
+  if (th) {
+    g.fillStyle = '#3a1d00'; const N = fit(th.name, tw, 1, 22, 13); g.fillText(N.L[0], tx, y + 48);
+    g.fillStyle = '#7c4a03'; const C = fit(`${fmt(th.c)} jeton destek`, tw, 1, 15, 11, 700); g.fillText(C.L[0], tx, y + 76);
+  } else {
+    g.fillStyle = '#5b6390'; const N = fit('Boş', tw, 1, 22, 13); g.fillText(N.L[0], tx, y + 46);
+    const C = fit('En büyük hediyeyi gönderen oturur', tw, 2, 14, 11, 700); lines(C, tx, y + 74, C.s + 2);
+  }
+  // Hediye gücü kartı (sırayla döner)
   const items = [['#ff8a1f', '2x', cfg.gJ, '2x joker'], ['#3b6cf6', 'K', cfg.gS, cfg.mode === 'elim' ? 'Kalkan, oyuna dönüş' : 'Kalkan'],
     ['#0284c7', '❄', cfg.gF, cfg.teams ? 'Buz bombası: rakibi dondur' : '+5 saniye'], ['#0f9f91', 'ϟ', cfg.gH, 'Yıldırım: yanlış şık silinir'],
     ['#c026d3', '★', cfg.gT, cfg.teams ? 'Meteor: takımına 2x' : 'Süper tur'], ['#d97706', '∞', cfg.gL, 'Efsane: boyut atla']];
   if (cfg.teams && cfg.teamRate) items.unshift(['#10a597', '+', 0, `1 jeton = takımına ${cfg.teamRate} puan`]);
-  const per = 3.2, u = S.time / per, i = Math.floor(u) % items.length, fr = u % 1, [c, ic, a, b] = items[i];
-  const y = ROW, h = 36, maxW = (S.throne ? 596 : 692) - x0;
-  const T = fit(a ? `${fmt(a)}+ jeton → ${b}` : b, maxW - 52, 1, 19, 13), w = Math.min(maxW, g.measureText(T.L[0]).width + 56);
+  const u = S.time / 3.2, [c, ic, a, b] = items[Math.floor(u) % items.length], fr = u % 1, py = y + h + 6, ph = 46;
+  g.fillStyle = 'rgba(6,14,70,.35)'; rr(x + 3, py + 4, w, ph, 16);
+  g.fillStyle = '#fff'; rr(x, py, w, ph, 16);
   g.globalAlpha = RM.matches ? 1 : Math.min(1, fr * 8, (1 - fr) * 8);
-  g.fillStyle = '#fff'; rr(x0, y, w, h, h / 2);
-  g.fillStyle = c; g.beginPath(); g.arc(x0 + 19, y + h / 2, 14, 0, 7); g.fill();
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${ic.length > 1 ? 13 : 16}px ${F}`; g.fillText(ic, x0 + 19, y + h / 2 + 1);
-  g.fillStyle = '#141a33'; g.textAlign = 'left'; g.font = `800 ${T.s}px ${F}`; g.fillText(T.L[0], x0 + 40, y + h / 2 + 1);
+  g.fillStyle = c; g.beginPath(); g.arc(x + 23, py + ph / 2, 15, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 ${ic.length > 1 ? 13 : 16}px ${F}`; g.fillText(ic, x + 23, py + ph / 2 + 1);
+  g.fillStyle = '#141a33'; g.textAlign = 'left'; const P = fit(a ? `${fmt(a)}+ jeton → ${b}` : b, w - 54, 2, 16, 11); lines(P, x + 44, py + ph / 2 + 1, P.s + 2);
   g.globalAlpha = 1;
 }
-function drawThrone() {
-  const th = S.throne;
-  if (!th) return;
-  const x = 640, y = ROW + 96;
-  g.fillStyle = 'rgba(255,210,63,.3)'; ell(x, y + 6, 54, 12); g.fill();
-  g.fillStyle = '#b45309'; rr(x - 36, y - 96, 72, 86, 16); g.fillStyle = '#ffd23f'; rr(x - 30, y - 90, 60, 76, 12);
-  for (const dx of [-24, 0, 24]) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x + dx, y - 98, 6, 0, 7); g.fill(); }
-  g.fillStyle = cfg.teams ? TEAM[th.team].c : '#f97316'; rr(x - 12, y - 52, 24, 28, 9);
-  g.fillStyle = th.skin; g.beginPath(); g.arc(x, y - 64, 14, 0, 7); g.fill();
-  g.fillStyle = th.hair; g.beginPath(); g.arc(x, y - 66, 14.6, Math.PI, 0); g.fill();
-  g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(x - 5, y - 62, 2, 0, 7); g.fill(); g.beginPath(); g.arc(x + 5, y - 62, 2, 0, 7); g.fill();
-  crownIcon(x, y - 86 - S.beat * 3);
-  g.fillStyle = '#b91c1c'; rr(x - 40, y - 26, 80, 18, 8); g.fillStyle = '#b45309'; rr(x - 36, y - 10, 10, 14, 3); rr(x + 26, y - 10, 10, 14, 3);
-  g.font = `800 17px ${F}`; const w = Math.max(110, g.measureText(th.name).width + 24), cx0 = Math.min(x, 712 - w / 2);
-  g.fillStyle = '#fff'; rr(cx0 - w / 2, y + 8, w, 46, 12);
-  g.fillStyle = '#b45309'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(th.name, cx0, y + 22);
-  g.fillStyle = '#5b6390'; g.font = `700 14px ${F}`; g.fillText(`Taht · ${fmt(th.c)} jeton`, cx0, y + 42);
+// Bekleme alanı zemini ve sayacı (sağ alt)
+function drawHomeFloor() {
+  if (S.phase === 'lobby') return;
+  const T = TH();
+  g.fillStyle = 'rgba(255,255,255,.14)'; ell(HOME.x, HOME.y, HOME.rx + 10, HOME.ry + 10); g.fill();
+  g.setLineDash([8, 7]); g.strokeStyle = T.dash; g.lineWidth = 2.5; ell(HOME.x, HOME.y, HOME.rx + 10, HOME.ry + 10); g.stroke(); g.setLineDash([]);
 }
+function drawHomeLabel() {
+  if (S.phase === 'lobby') return;
+  const n = S.homeN || 0, t = n ? `Bekleyen ${n}${S.hidden && S.hidden.get(-1) ? ` · +${S.hidden.get(-1)} görünmüyor` : ''}` : 'Cevap verenler sahnede';
+  const T = fit(t, SIDE.w - 24, 1, 14, 11, 800), w = Math.min(SIDE.w, g.measureText(T.L[0]).width + 24), y = HOME.y + HOME.ry + 6;
+  g.fillStyle = 'rgba(6,14,70,.6)'; rr(HOME.x - w / 2, y, w, 20, 10);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.L[0], HOME.x, y + 11);
+}
+// Sahne: yuvarlak köşeli uzun platform; cevap alanları üstünde tek sıra
 function drawStage() {
-  const {x, y, rx, ry, th} = ST, T = TH();
-  g.fillStyle = 'rgba(4,10,60,.35)'; ell(x, y + th + 22, rx * 1.02, ry * .92); g.fill();
-  const sg = g.createLinearGradient(0, y, 0, y + th + ry); sg.addColorStop(0, T.side[0]); sg.addColorStop(1, T.side[1]);
-  g.fillStyle = sg; ell(x, y + th, rx, ry); g.fill(); g.fillRect(x - rx, y, rx * 2, th);
-  const tg = g.createRadialGradient(x, y - 60, 30, x, y, rx); tg.addColorStop(0, T.top[0]); tg.addColorStop(1, T.top[1]);
-  g.fillStyle = tg; ell(x, y, rx, ry); g.fill();
-  g.globalAlpha = .55 + .45 * S.beat; g.strokeStyle = T.beam; g.lineWidth = 3 + 3 * S.beat; ell(x, y, rx - 3, ry - 3); g.stroke(); g.globalAlpha = 1;
-  g.setLineDash([10, 9]); g.strokeStyle = T.dash; g.lineWidth = 3; ell(x + NEU.x, y + NEU.y, NEU.rx, NEU.ry); g.stroke(); g.setLineDash([]);
+  const {x, y, rx, ry, th} = ST, T = TH(), X = x - rx, Y = y - ry, w = rx * 2, h = ry * 2, r = 56;
+  g.fillStyle = 'rgba(4,10,60,.3)'; rr(X + 8, Y + th + 10, w, h, r);
+  const sg = g.createLinearGradient(0, Y + h - r, 0, Y + h + th); sg.addColorStop(0, T.side[0]); sg.addColorStop(1, T.side[1]);
+  g.fillStyle = sg; rr(X, Y + th, w, h, r);
+  const tg = g.createRadialGradient(x, y - 30, 30, x, y, rx); tg.addColorStop(0, T.top[0]); tg.addColorStop(1, T.top[1]);
+  g.fillStyle = tg; rr(X, Y, w, h, r);
+  g.globalAlpha = .55 + .45 * S.beat; g.strokeStyle = T.beam; g.lineWidth = 3 + 3 * S.beat; g.beginPath(); g.roundRect(X + 3, Y + 3, w - 6, h - 6, r - 3); g.stroke(); g.globalAlpha = 1;
 }
 function drawPads() {
   const q = S.q, n = q.opts.length, L = LAY[n], rv = S.phase === 'reveal';
@@ -1386,7 +1425,6 @@ function drawPads() {
       const pl = RM.matches ? .5 : (Math.sin(S.time * 7) + 1) / 2;
       g.strokeStyle = '#fff'; g.lineWidth = 5; ell(X, Y, rx + 8 + pl * 8, ry + 5 + pl * 5); g.stroke();
     }
-    if (q.vote && !rem) { g.fillStyle = '#fff'; g.font = `800 15px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const T = fit(q.opts[i], rx * 1.6, 1, 16, 11); outlined(T.L[0], X, Y + ry - 14, '#fff', DK[i]); }
   }
 }
 function badge(x, y, col, t) { g.fillStyle = col; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 13px ${F}`; g.textAlign = 'center'; g.fillText(t, x, y + 1); }
@@ -1409,7 +1447,57 @@ function crownIcon(x, y) {
 function heartIcon(x, y, s, col) {
   g.fillStyle = col; g.beginPath(); g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.4, y - s * .1, x - s * .7, y - s * 1.1, x, y - s * .35); g.bezierCurveTo(x + s * .7, y - s * 1.1, x + s * 1.4, y - s * .1, x, y + s * .9); g.fill();
 }
-function drawP(p) {
+// Kalabalık düzeni: her alanda (cevap alanı ya da bekleme) en fazla CAP karakter çizilir, fazlası "+N kişi" olur.
+// İsim etiketleri öncelik sırasıyla ve birbirine değmeyecek şekilde verilir: taht sahibi, az önce yorum yazan ya da
+// hediye gönderen, tüm zamanların en iyisi, en çok destek veren, en yüksek puanlı.
+function prio(p) {
+  return (S.throne && S.throne.id === p.id ? 8e12 : 0) + (S.time - (p.act ?? -99) < 4 ? 4e12 + p.act : 0) + (S.crown === p.id ? 2e12 : 0) + p.coins * 1e5 + Math.max(0, p.score);
+}
+function layoutCrowd() {
+  const zones = new Map(), onPads = S.q && /question|reveal|board|match/.test(S.phase), lobby = S.phase === 'lobby';
+  for (const p of S.players.values()) {
+    p._vis = p._tag = false;
+    if (p.fall >= 1) continue;
+    const z = onPads && p.ans >= 0 ? p.ans : -1;
+    if (!zones.has(z)) zones.set(z, []);
+    zones.get(z).push(p);
+  }
+  const n = S.q ? S.q.opts.length : 3, rects = [];
+  S.hidden = new Map(); S.homeN = (zones.get(-1) || []).length;
+  g.font = `700 15px ${F}`;
+  for (const z of [...zones.keys()].sort((a, b) => b - a)) {
+    const arr = zones.get(z).sort((a, b) => prio(b) - prio(a));
+    const cap = z >= 0 ? CAP.pad[n] || 12 : lobby ? CAP.lobby : CAP.home, tags = z >= 0 ? 4 : lobby ? 8 : 3;
+    S.hidden.set(z, Math.max(0, arr.length - cap));
+    let k = 0;
+    arr.forEach((p, i) => {
+      if (i >= cap) return;
+      p._vis = true;
+      if (k >= tags) return;
+      const ic = ((S.throne && S.throne.id === p.id) || (tierOf(recP(p.id).c) || [])[1] === 'Elmas' ? 1 : 0) + (p.streak >= 3) + p.joker + p.shield;
+      // Etiket ekranın dışına taşmasın: gerekirse yana kaydır
+      const w = g.measureText(p.name).width + 38, L = w / 2 + 16, R = w / 2 + ic * 24 + 4;
+      const dx = Math.max(8 + L - p.x, Math.min(0, W - 8 - R - p.x)), x0 = p.x + dx - L, x1 = p.x + dx + R, y0 = p.y - 128, y1 = p.y - 72;
+      if (rects.some(r => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) return;
+      rects.push([x0, y0, x1, y1]); p._tag = true; p._tdx = dx; k++;
+    });
+  }
+}
+// Cevap alanlarının altındaki etiket: oylamada konu adı, kalabalıkta görünmeyen kişi sayısı. Karakterlerden sonra çizilir.
+function drawCrowdCounts() {
+  if (!S.q || !/question|reveal|board/.test(S.phase)) return;
+  const q = S.q, L = LAY[q.opts.length];
+  for (let i = 0; i < q.opts.length; i++) {
+    const k = S.hidden.get(i) || 0, name = q.vote && !S.removed.has(i) ? q.opts[i] : '';
+    if (!k && !name) continue;
+    const [X, Y] = padXY(i), more = k ? `+${k} kişi` : '', mw = L.r[0] * 2 - 8;
+    const T = fit(name && more ? `${name} · ${more}` : name || more, mw - 20, 1, 15, 10), w = Math.min(mw, g.measureText(T.L[0]).width + 20);
+    g.fillStyle = name ? DK[i] : 'rgba(6,14,70,.78)'; rr(X - w / 2, Y + L.r[1] + 2, w, 22, 11);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.L[0], X, Y + L.r[1] + 14);
+  }
+}
+// part: 'body' karakteri, 'tag' isim etiketini çizer; etiketler bütün gövdelerden sonra çizilir, hiçbir gövde etiketi örtmez
+function drawP(p, part) {
   if (p.fall >= 1) return;
   let s = Math.min(1, p.pop / .25); s = s < 1 ? 1 + 2.7 * (s - 1) ** 3 + 1.7 * (s - 1) ** 2 : 1;
   let a = 1, yo = 0;
@@ -1420,6 +1508,7 @@ function drawP(p) {
   const lg = moving && !RM.matches && !ice ? Math.sin(p.ph * 12) * 3 : 0, shirt = cfg.teams ? TEAM[p.team].c : p.shirt;
   const r = recP(p.id), tier = tierOf(r.c);
   g.save(); g.globalAlpha = a; g.translate(p.x, p.y + yo); g.scale(s, s);
+  if (part === 'tag') { g.translate((p._tdx || 0) / s, 0); drawTag(p, a, bob, tier); g.restore(); return; }
   if (p.fall < 0) {
     if (tier) { g.strokeStyle = tier[2]; g.lineWidth = 3; ell(0, 0, 20, 7); g.stroke(); }
     if (p.glow > 0) { g.globalAlpha = Math.min(1, p.glow) * a; g.strokeStyle = '#ffd23f'; g.lineWidth = 4; ell(0, 0, 24, 9); g.stroke(); g.globalAlpha = a; }
@@ -1435,6 +1524,11 @@ function drawP(p) {
   if (p.style === 2) { g.beginPath(); g.arc(-15, -50 - bob, 5.5, 0, 7); g.fill(); g.beginPath(); g.arc(15, -50 - bob, 5.5, 0, 7); g.fill(); }
   g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(-5, -49 - bob, 2.3, 0, 7); g.fill(); g.beginPath(); g.arc(5, -49 - bob, 2.3, 0, 7); g.fill();
   if (ice) { g.fillStyle = 'rgba(186,230,253,.6)'; rr(-21, -76, 42, 80, 8); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-15, -70, 4, 30); }
+  // Etiketsiz karakterde beğeni kalbi başın üstünden yükselir
+  if (!p._tag && p.heart > 0 && !RM.matches) { g.globalAlpha = Math.min(1, p.heart * 1.5) * a; heartIcon(0, -84 - bob - (1 - p.heart) * 26, 9, '#ff3d7f'); }
+  g.restore();
+}
+function drawTag(p, a, bob, tier) {
   g.font = `700 15px ${F}`; const nw = g.measureText(p.name).width, w = nw + 38, ny = -98 - bob, crown = S.crown === p.id;
   g.fillStyle = crown ? '#ffd23f' : '#ffe9a0'; rr(-w / 2, ny, w, 22, 6);
   g.strokeStyle = cfg.teams ? TEAM[p.team].c : '#d9a400'; g.lineWidth = 2; g.stroke();
@@ -1449,7 +1543,6 @@ function drawP(p) {
   if (p.joker) { badge(ix, ny + 11, '#ff8a1f', '2x'); ix += 25; }
   if (p.shield) shieldIcon(ix, ny + 11);
   if (p.heart > 0 && !RM.matches) { g.globalAlpha = Math.min(1, p.heart * 1.5) * a; heartIcon(-w / 2 - 12, ny + 4 - (1 - p.heart) * 26, 9, '#ff3d7f'); }
-  g.restore();
 }
 function drawFloaters() {
   for (const f of S.fl) {
@@ -1478,7 +1571,7 @@ function drawBanner() {
   const b = S.banners[0];
   if (!b) return;
   const age = 3.2 - b.t, a = Math.max(0, Math.min(1, age * 5, b.t * 3)), s = RM.matches ? 1 : .8 + .2 * Math.min(1, age * 6);
-  g.save(); g.globalAlpha = a; g.translate(W / 2, ROW + 40); g.scale(s, s);
+  g.save(); g.globalAlpha = a; g.translate(W / 2, ST.y); g.scale(s, s);
   g.fillStyle = 'rgba(6,14,70,.35)'; rr(-336, -54, 680, 124, 26);
   g.fillStyle = b.col; rr(-340, -62, 680, 124, 26);
   g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.roundRect(-336, -58, 672, 116, 23); g.stroke();
@@ -1538,13 +1631,15 @@ function draw() {
   drawTop(); drawGoal();
   boardFrame();
   if (S.phase === 'lobby') lobbyBoard(); else if (S.phase === 'board') rankBoard(); else if (S.phase === 'match') matchBoard(); else if (S.q) qBoard();
-  drawStage();
+  drawStage(); drawHomeFloor();
   if (S.q && /question|reveal|board/.test(S.phase)) drawPads();
-  drawThrone();
-  const ps = [...S.players.values()].filter(p => p.fall < 1).sort((a, b) => a.y - b.y);
-  for (const p of ps) drawP(p);
-  // İpucu ve güç satırı kalabalığın isim etiketlerinin üstünde kalsın
-  drawHint(); drawPower(28 + drawDimBadge() + 8);
+  layoutCrowd();
+  const ps = [...S.players.values()].filter(p => p._vis).sort((a, b) => a.y - b.y);
+  for (const p of ps) drawP(p, 'body');
+  for (const p of ps) if (p._tag) drawP(p, 'tag');
+  drawCrowdCounts();
+  // Sağ şerit ve ipucu her zaman karakterlerin üstünde kalır
+  drawSide(); drawHomeLabel(); drawHint();
   drawFloaters(); drawBanner(); drawFx(); drawParts(); drawSafe();
 }
 function resize() {
