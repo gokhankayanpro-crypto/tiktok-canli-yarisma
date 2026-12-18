@@ -45,14 +45,15 @@ Hediyeler kazanmayı kolaylaştırır ama tek başına kazandırmaz. Maçın yı
 ## Kurulum
 
 1. [Node.js](https://nodejs.org) 20 veya üstünü kur.
-2. Klasörde şunları çalıştır:
+2. **Windows'ta en kolayı:** klasördeki `baslat.bat` dosyasına çift tıkla. İlk açılışta paketleri kendisi kurar, oyunu başlatır ve tarayıcıda açar. Açılan siyah pencere açık kaldıkça oyun çalışır. Oyun zaten açıksa ikinci kez başlatmaz, sadece tarayıcıda gösterir.
+3. Ya da klasörde şunları çalıştır:
 
 ```bash
 npm install
 npm start
 ```
 
-3. Tarayıcıda **http://localhost:3000** adresini aç.
+4. Tarayıcıda **http://localhost:3000** adresini aç.
 
 ## Yayında kullanma
 
