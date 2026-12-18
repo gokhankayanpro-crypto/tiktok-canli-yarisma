@@ -1,0 +1,7 @@
+node_modules/
+kayit.json
+kayit.json.tmp
+.env
+.env.*
+*.log
+.DS_Store

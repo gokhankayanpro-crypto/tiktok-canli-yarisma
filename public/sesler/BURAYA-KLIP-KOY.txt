@@ -1,0 +1,2 @@
+Şarkı kliplerini (mp3, wav, ogg) bu klasöre koy.
+Soru satırında dosya adını yaz: Bu şarkının adı ne? | A | *B | ses=dosyaadi.mp3

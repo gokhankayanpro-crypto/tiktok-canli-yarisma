@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canlı bilgi yarışması</title>
+<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği ve sesli okuma içerir. Quiz show, team battle, interactive live stream game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f45d6,#0e2180);--card:light-dark(#ffffff,#121c52);--fld:light-dark(#f1f3fb,#0b1540);--ink:light-dark(#141a33,#eef1ff);--mut:light-dark(#4b5578,#aeb7e2);--line:light-dark(#dde2f4,#29367a);--acc:#ff4d5e;--yel:#ffc233}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;height:100%;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.stage{height:100%;aspect-ratio:9/16;min-height:0;position:relative}
+canvas{display:block;width:100%;height:100%;border-radius:20px;box-shadow:0 18px 50px rgba(0,8,60,.4);touch-action:manipulation;cursor:pointer}
+.panel{overflow:auto;display:grid;gap:12px;align-content:start;min-height:0;padding-bottom:16px}
+.head{color:#fff;padding:4px 2px 6px}
+h1{font:800 clamp(32px,4vw,44px)/1.05 'Baloo 2',Nunito,sans-serif;margin:0 0 8px}
+.lead{margin:0 0 10px;max-width:62ch;color:#e3e9ff}
+.st{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:#ffc233;flex:none}
+.st[data-s=online] .dot{background:#3ee08f}.st[data-s=error] .dot,.st[data-s=offline] .dot,.st[data-s=off] .dot{background:#ff4d5e}.st[data-s=connecting] .dot{background:#7cc4ff}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+h2{font:700 21px/1.2 'Baloo 2',Nunito,sans-serif;margin:0 0 4px}
+h3{font:700 17px/1.2 'Baloo 2',Nunito,sans-serif;margin:14px 0 0}
+.card p{margin:4px 0 0;color:var(--mut)}
+.hint{font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;align-items:end}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--fld);color:var(--ink);font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+button:hover{filter:brightness(.96)}
+button.pri{background:var(--acc);color:#fff}
+button.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mut)}
+input,select,textarea{font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--fld);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--acc)}
+textarea{padding:10px 12px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;min-height:220px;resize:vertical}
+.chk{display:inline-flex;grid-auto-flow:column;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px;padding-right:6px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.gifts div{border-radius:12px;padding:10px 12px;color:#fff;display:grid;align-content:space-between}
+.gifts b{display:block;font:800 18px/1.2 'Baloo 2',Nunito,sans-serif}
+.gifts span{font-size:14px}
+.gifts input{margin-top:6px;background:rgba(255,255,255,.92);color:#141a33;border-color:transparent}
+ol{margin:8px 0 0;padding-left:22px}
+ol li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+ol li::marker{color:var(--mut)}
+#exit{display:none;position:fixed;top:10px;right:10px;opacity:.15;z-index:2}
+#exit:hover,#exit:focus-visible{opacity:1}
+body.stream{background:#000}
+body.stream .panel{display:none}
+body.stream .app{grid-template-columns:minmax(0,1fr);justify-items:center;padding:0}
+body.stream canvas{border-radius:0;box-shadow:none}
+body.stream #exit{display:block}
+@media(max-width:860px){
+ html,body{height:auto}
+ .app{grid-template-columns:minmax(0,1fr);height:auto}
+ .stage{height:auto;width:min(100%,460px);margin-inline:auto}
+ .panel{overflow:visible}
+ body.stream .stage{width:min(100vw,56.25dvh);height:auto}
+}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="stage"><canvas id="game" width="720" height="1280" aria-label="Yarışma ekranı"></canvas></div>
+ <aside class="panel" id="panel">
+  <header class="head">
+   <h1>Canlı bilgi yarışması</h1>
+   <p class="lead">Beş dünya, takım savaşı, hız, takım ve final turları, taht, buz bombası ve efsane gösterisi. İzleyici yorumla oynar; hediye, beğeni ve takiple takımını ve bütün yayını bir sonraki boyuta taşır.</p>
+   <p class="st" id="st" data-s="sim"><span class="dot"></span><span id="stText">Simülasyon modu</span></p>
+  </header>
+
+  <section class="card">
+   <h2>Yayın kontrolü</h2>
+   <div class="row">
+    <button id="bPlay" class="pri">Başlat</button>
+    <button id="bReveal">Cevabı göster</button>
+    <button id="bNext">Sonraki soru</button>
+   </div>
+   <div class="grid">
+    <label>Yarışma adı<input id="ttl" value="Şarkı tahmin yarışması" maxlength="40" autocomplete="off"></label>
+    <label>Soru süresi (sn)<input id="dur" type="number" min="5" max="120" value="20"></label>
+    <label>Maç başına soru<input id="mlen" type="number" min="3" max="100" value="10"></label>
+    <label>Oyun modu<select id="mode"><option value="points">Puan (herkes oynar)</option><option value="elim">Eleme (son kalan kazanır)</option></select></label>
+   </div>
+   <div class="row">
+    <label class="chk"><input id="teams" type="checkbox" checked> Takım savaşı</label>
+    <label class="chk"><input id="rounds" type="checkbox" checked> Hız, takım ve final turları</label>
+    <label class="chk"><input id="vote" type="checkbox" checked> Maç sonu konu oylaması</label>
+    <label class="chk"><input id="auto" type="checkbox" checked> Otomatik ilerle</label>
+    <label class="chk"><input id="shuf" type="checkbox" checked> Soruları karıştır</label>
+   </div>
+   <div class="row">
+    <button id="bStream">Yayın görünümü</button>
+    <button id="bReset" class="ghost">Yarışmayı sıfırla</button>
+   </div>
+   <p class="hint">Kısayollar: Boşluk başlat/duraklat, R cevabı göster, N sonraki, B boyut atla, H yayın görünümü. Maçlar bitince oylama ve yeni maç kendiliğinden gelir.</p>
+  </section>
+
+  <section class="card">
+   <h2>Dünyalar</h2>
+   <p>Her hediye hedefi dolduğunda süper tur gelir; belirlediğin sayıda hedef dolunca bütün yayın yeni bir dünyaya geçer. Açılan dünya sonraki yayına da kalır.</p>
+   <div class="grid">
+    <label>Şu anki dünya<select id="dim"></select></label>
+    <label>Kaç hedefte bir boyut atlansın<input id="dimEvery" type="number" min="0" max="20" value="2"></label>
+   </div>
+   <div class="row"><label class="chk"><input id="autoDim" type="checkbox"> Her yeni maçta da boyut atla</label></div>
+  </section>
+
+  <section class="card">
+   <h2>Ses</h2>
+   <div class="row">
+    <label class="chk"><input id="sfx" type="checkbox" checked> Efektler</label>
+    <label class="chk"><input id="bgm" type="checkbox" checked> Arka plan müziği</label>
+    <label class="chk"><input id="tts" type="checkbox"> Soruyu sesli oku</label>
+    <label class="chk"><input id="ttsT" type="checkbox" checked> Hediye ve takibe sesli teşekkür</label>
+   </div>
+   <div class="grid">
+    <label>Müzik sesi<input id="bgmVol" type="range" min="0" max="100" value="35"></label>
+    <label>Klip sesi<input id="vol" type="range" min="0" max="100" value="80"></label>
+   </div>
+   <p class="hint" id="ttsInfo">Her dünyanın kendi telifsiz müziği vardır; şarkı klibi çalarken kısılır.</p>
+  </section>
+
+  <section class="card">
+   <h2>TikTok bağlantısı</h2>
+   <form id="fConn" class="row">
+    <input id="uname" placeholder="@kullaniciadi" autocomplete="off" style="flex:1 1 180px">
+    <button id="bConn" class="pri">Bağlan</button>
+   </form>
+   <p class="hint" id="connHint">Gerçek yayında yorum, hediye, beğeni ve takipleri okumak için oyunu bilgisayarında <b>npm start</b> ile açıp http://localhost:3000 adresinden kullan. Bu önizleme yalnızca simülasyonla çalışır.</p>
+  </section>
+
+  <section class="card">
+   <h2>Hediye güçleri</h2>
+   <p>Her hediye takımına puan ekler, hediye hedefini doldurur ve gönderene XP verir. Büyüklüğüne göre aşağıdaki güçler de birikerek açılır. Kazanmak için yine doğru cevap gerekir.</p>
+   <div class="gifts">
+    <div style="background:#ff8a1f"><b>2x joker</b><span>Sıradaki doğru cevabın iki kat</span><input id="gJ" type="number" min="1" value="1" aria-label="2x joker için en az jeton"></div>
+    <div style="background:#3b6cf6"><b>Kalkan</b><span>Bir yanlışta düşmezsin; elemede geri döndürür</span><input id="gS" type="number" min="1" value="10" aria-label="Kalkan için en az jeton"></div>
+    <div style="background:#0284c7"><b>Buz bombası</b><span>Rakip takım 5 saniye donar, cevap veremez</span><input id="gF" type="number" min="1" value="30" aria-label="Buz bombası için en az jeton"></div>
+    <div style="background:#0f9f91"><b>Yıldırım</b><span>Bir yanlış şık yıldırımla silinir</span><input id="gH" type="number" min="1" value="50" aria-label="Yıldırım için en az jeton"></div>
+    <div style="background:#c026d3"><b>Meteor</b><span>Takımının bu soruda kazandığı puan iki kat</span><input id="gT" type="number" min="1" value="100" aria-label="Meteor için en az jeton"></div>
+    <div style="background:#d97706"><b>Efsane</b><span>Ekranı ele geçirir, süper tur ve boyut atlama</span><input id="gL" type="number" min="1" value="500" aria-label="Efsane için en az jeton"></div>
+   </div>
+   <div class="grid">
+    <label>Jeton başına takım puanı<input id="rate" type="number" min="0" value="10"></label>
+    <label>Hediye hedefi (jeton)<input id="goal" type="number" min="1" value="300"></label>
+    <label>Hedef sözün (isteğe bağlı)<input id="goalR" placeholder="Örn. şarkı söylerim" maxlength="40" autocomplete="off"></label>
+    <label>Beğeni hedefi<input id="likeG" type="number" min="10" value="500"></label>
+    <label>Takip bonusu (puan)<input id="folP" type="number" min="0" value="100"></label>
+   </div>
+   <div class="row"><label class="chk"><input id="comeback" type="checkbox" checked> Geri dönüş: çok geride kalan takımın hediyeleri 1,5 kat sayılsın</label></div>
+   <p class="hint">Yayının en büyük destekçisi tahta oturur; biri onu geçerse taht el değiştirir. Toplam desteğe göre bronz, gümüş, altın ve elmas rütbeler isimlerin yanında görünür.</p>
+  </section>
+
+  <section class="card">
+   <h2>Deneme</h2>
+   <p>Botlar gerçek izleyici gibi takım seçer, yorum yazar, oy verir, beğenir, takip eder ve ara sıra hediye gönderir. Cevap alanına tıklamak deneme izleyicisini oraya yürütür.</p>
+   <div class="row">
+    <button id="bBots">10 bot izleyici ekle</button>
+    <label class="chk"><input id="bots" type="checkbox" checked> Botlar oynasın</label>
+    <button id="bClear" class="ghost">Oyuncuları sil</button>
+   </div>
+   <form id="fSim" class="grid">
+    <label>İzleyici adı<input id="sName" value="deneme_izleyici" autocomplete="off"></label>
+    <label>Yorum (A, mavi…)<input id="sText" placeholder="A" autocomplete="off"></label>
+    <button class="pri">Yorum gönder</button>
+   </form>
+   <div class="row">
+    <button data-g="1">Gül (1)</button>
+    <button data-g="10">10 jeton</button>
+    <button data-g="30">30 jeton</button>
+    <button data-g="50">50 jeton</button>
+    <button data-g="100">100 jeton</button>
+    <button data-g="500">500 jeton</button>
+   </div>
+   <div class="row">
+    <button id="bLike">25 beğeni</button>
+    <button id="bFollow">Takip et</button>
+    <button id="bShare">Paylaş</button>
+   </div>
+  </section>
+
+  <section class="card">
+   <h2>Bu maç</h2>
+   <ol id="lb"></ol>
+   <h3>Bu yayının destekçileri</h3>
+   <ol id="sup"></ol>
+  </section>
+
+  <section class="card">
+   <h2>Kalıcı sıralama</h2>
+   <p class="hint" id="recInfo"></p>
+   <ol id="all"></ol>
+   <p id="tw"></p>
+   <div class="row">
+    <button id="bExport">Kayıtları kopyala</button>
+    <button id="bRecReset" class="ghost">Kayıtları sıfırla</button>
+   </div>
+  </section>
+
+  <section class="card">
+   <h2>Sorular</h2>
+   <div class="grid">
+    <label>Hazır soru seti<select id="preset"><option value="hepsi">Hepsi (konular oylanır)</option><option value="muzik">Sadece müzik</option><option value="genel">Sadece genel kültür</option></select></label>
+    <button id="bPreset">Seti kutuya yükle</button>
+   </div>
+   <p>Her satır bir soru: <b>Soru | şık | *doğru şık | şık</b>. 2–4 şık olabilir, doğru şıkkın başına * koy. <b>## Konu adı</b> satırı altındaki sorular o konuya girer ve maç sonunda oylanır; tek # ile başlayan satırlar atlanır. Kutudakiler örnek sorulardır.</p>
+   <textarea id="qs" spellcheck="false" aria-label="Soru listesi"></textarea>
+   <div class="row"><button id="bQs" class="pri">Soruları uygula</button><span id="qInfo" class="hint"></span></div>
+  </section>
+
+  <section class="card">
+   <h2>Şarkı klipleri</h2>
+   <p>"Bu şarkının adı ne?" sorusu için kendi ses klibini kullanabilirsin. Klipleri seç, sonra soru satırının sonuna <b>| ses=dosyaadi.mp3</b> ekle. Belirli bir saniyeden başlatmak için <b>ses=dosyaadi.mp3@45</b> yaz.</p>
+   <div class="grid">
+    <label>Ses dosyaları<input id="clips" type="file" accept="audio/*" multiple></label>
+    <button id="bReplay">Klibi baştan çal</button>
+   </div>
+   <p class="hint" id="clipInfo">Henüz klip seçilmedi.</p>
+  </section>
+ </aside>
+</main>
+<button id="exit" aria-label="Yayın görünümünden çık">Paneli göster</button>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 720, H = 1280, cv = $('game'), g = cv.getContext('2d');
+const F = "'Baloo 2', Nunito, system-ui, sans-serif";
+const COL = ['#ff4d5e', '#ffb020', '#10a597', '#ec5bb8'], DK = ['#c62f42', '#c98300', '#0a7a6f', '#b23d8c'], TXT = ['#fff', '#3a2600', '#fff', '#fff'], LET = 'ABCD';
+const TEAM = [{n: 'Kırmızı', c: '#ff4d5e', d: '#b8293b'}, {n: 'Mavi', c: '#3b6cf6', d: '#2146b4'}];
+// Dünyalar: gökyüzü, sahne renkleri, ortam parçacıkları ve her birinin kendi müziği
+const THEMES = [
+  {n: 'Stüdyo', sky: ['#3060f2', '#152fa6'], amb: 'confetti', top: ['#ffffff', '#e8edff'], side: ['#d3ddff', '#8aa0f2'], beam: '#ffffff', dash: '#a9b8ee', bpm: 112, ch: [[48, 60, 64, 67], [43, 59, 62, 67], [45, 60, 64, 69], [41, 57, 60, 65]]},
+  {n: 'Gün batımı', sky: ['#ffb347', '#e8456b'], amb: 'lantern', top: ['#fffaf3', '#ffe3cc'], side: ['#ffc8a2', '#d9775c'], beam: '#fff1c1', dash: '#efae8c', bpm: 100, ch: [[50, 62, 66, 69], [45, 61, 64, 69], [47, 62, 66, 71], [43, 59, 62, 67]]},
+  {n: 'Okyanus', sky: ['#22d0dc', '#054e78'], amb: 'bubble', top: ['#f2fdff', '#cdeff6'], side: ['#9fe3ef', '#2a8fb0'], beam: '#d8fbff', dash: '#8fd3e2', bpm: 94, ch: [[45, 57, 60, 64], [41, 57, 60, 65], [48, 60, 64, 67], [43, 59, 62, 67]]},
+  {n: 'Uzay', sky: ['#070b26', '#1b2d78'], amb: 'star', top: ['#f3f5ff', '#cfd6ff'], side: ['#a9b4ff', '#4453c9'], beam: '#9fe8ff', dash: '#9aa6ee', bpm: 120, ch: [[45, 57, 60, 64], [43, 55, 59, 62], [41, 53, 57, 60], [40, 52, 56, 59]]},
+  {n: 'Kış masalı', sky: ['#3a85b3', '#112c47'], amb: 'snow', top: ['#ffffff', '#e4f1fa'], side: ['#cfe6f5', '#6fa5cc'], beam: '#ffffff', dash: '#a8c9e0', bpm: 126, ch: [[48, 60, 64, 67], [53, 60, 65, 69], [43, 59, 62, 67], [48, 60, 64, 67]]}
+];
+const TIERS = [[20000, 'Elmas', '#22d3ee', '#0e7490'], [5000, 'Altın', '#ffd23f', '#b45309'], [1000, 'Gümüş', '#cbd5e1', '#475569'], [100, 'Bronz', '#e0965a', '#9a3412']];
+const ST = {x: 360, y: 800, rx: 330, ry: 212, th: 44};
+const LAY = {
+  2: {r: [135, 84], p: [[-160, -42], [160, -42]]},
+  3: {r: [100, 62], p: [[-200, -12], [0, -104], [200, -12]]},
+  4: {r: [94, 54], p: [[-122, -108], [122, -108], [-214, 14], [214, 14]]}
+};
+const EMO = /^(.*?):\s*([\p{Extended_Pictographic}\uFE0F\u200D\s]+)$/u;
+const NEU = {x: 0, y: 124, rx: 150, ry: 52};
+const B = {x: 28, y: 104, w: 664, h: 394};
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const SKIN = ['#f8d5b8', '#eab68f', '#c98b5e', '#8d5a3b', '#f3c9a5'];
+const HAIR = ['#2b1d16', '#5a3a22', '#b8742c', '#1c1c28', '#e2b04a', '#7a2f1f', '#d65a8a'];
+const SHIRT = ['#ff4d5e', '#ffb020', '#10a597', '#ec5bb8', '#3b82f6', '#8b5cf6', '#f97316', '#ffffff', '#1f2937', '#22c1ee'];
+const PANTS = ['#1f2a5a', '#374151', '#5b3a29', '#0f766e', '#1e3a8a'];
+const BOTN = ['Ayşe', 'Mert', 'Deniz', 'Ece', 'Kaan', 'Zeynep', 'Emir', 'Elif', 'Can', 'Selin', 'Burak', 'Derya', 'Yusuf', 'Defne', 'Arda', 'Nehir', 'Efe', 'Melis', 'Ozan', 'İpek', 'Kerem', 'Asya', 'Baran', 'Duru', 'Umut', 'Lara', 'Tuna', 'Sude', 'Alp', 'Ada'];
+const MUSQ = `## Emojiden şarkı
+Emojilerden şarkıyı bul: 🐑 🐑 | Şımarık | *Kuzu Kuzu | Dudu
+Emojilerden şarkıyı bul: 🌹 💗 | *Gülpembe | Dönence | Firuze
+Emojilerden şarkıyı bul: 😊 | Firuze | *Gülümse | Hadi Bakalım
+Emojilerden şarkıyı bul: 📞 ❌ 🔔 | Sen Olsan Bari | *Cevapsız Çınlama | Bangır Bangır
+Emojilerden şarkıyı bul: 💔 🧩 | Bu Akşam | *Paramparça | Dönence
+Emojilerden şarkıyı bul: 🌆 🌙 | *Bu Akşam | Paramparça | Gülümse
+Emojilerden şarkıyı bul: 🔄 🌍 | Gülpembe | *Dönence | Kuzu Kuzu
+Emojilerden şarkıyı bul: 🥁 🥁 💃 | *Düm Tek Tek | Şıkıdım | Bangır Bangır
+Emojilerden şarkıyı bul: 💋 💋 | *Şımarık | Kuzu Kuzu | Şıkıdım
+## Şarkı kimin?
+"Şımarık" kimin şarkısı? | Mustafa Sandal | *Tarkan | Kenan Doğulu
+"Gülpembe" şarkısını kim seslendirdi? | Cem Karaca | *Barış Manço | Erkin Koray
+"Firuze" hangi sanatçının şarkısıdır? | Ajda Pekkan | *Sezen Aksu | Nilüfer
+"Ali Desidero" hangi grubun şarkısıdır? | Duman | *MFÖ | maNga
+"Cevapsız Çınlama" ile tanınan şarkıcı kim? | Hadise | *Aleyna Tilki | Gülşen
+"Bangır Bangır" kimin şarkısı? | Hadise | *Gülşen | Demet Akalın
+"Paramparça" kimin şarkısı? | *Teoman | Haluk Levent | Mustafa Sandal
+"Bir Teselli Ver" ile ünlü sanatçı kim? | Ferdi Tayfur | *Orhan Gencebay | Müslüm Gürses
+"Shape of You" kimin şarkısı? | Justin Bieber | *Ed Sheeran | Bruno Mars
+"Bohemian Rhapsody" hangi grubun şarkısıdır? | The Beatles | *Queen | ABBA
+"Despacito" şarkısını kim seslendirdi? | Shakira | *Luis Fonsi | Enrique Iglesias
+"Thriller" kimin şarkısı? | Prince | *Michael Jackson | Elvis Presley
+"Blinding Lights" kimin şarkısı? | Drake | *The Weeknd | Post Malone
+"Gangnam Style" hangi ülkeden dünyaya yayıldı? | Japonya | *Güney Kore | Çin
+Holly Valance'ın "Kiss Kiss" şarkısı hangi Türk şarkısının uyarlamasıdır? | Kuzu Kuzu | *Şımarık | Şıkıdım
+## Lakaplar ve Eurovision
+"Megastar" lakabıyla bilinen şarkıcı kim? | Mustafa Sandal | *Tarkan | Murat Boz
+Sezen Aksu'nun lakabı nedir? | Süperstar | *Minik Serçe | Sanat Güneşi
+"Süperstar" lakabı hangi sanatçıya aittir? | Sezen Aksu | *Ajda Pekkan | Nilüfer
+"Sanat Güneşi" olarak anılan sanatçı kim? | Müslüm Gürses | *Zeki Müren | Orhan Gencebay
+"Müslüm Baba" olarak bilinen sanatçı kim? | Orhan Gencebay | *Müslüm Gürses | Ferdi Tayfur
+"Pop'un Kralı" olarak anılan şarkıcı kim? | Elvis Presley | *Michael Jackson | Freddie Mercury
+Türkiye Eurovision'ı hangi yıl kazandı? | 1999 | *2003 | 2010
+Sertab Erener Eurovision'ı hangi şarkıyla kazandı? | Düm Tek Tek | *Everyway That I Can | Deli
+Eurovision 2010'da "We Could Be the Same" ile ikinci olan grup? | Athena | *maNga | Mor ve Ötesi
+Hadise Eurovision 2009'da hangi şarkıyla yarıştı? | *Düm Tek Tek | Love Me Back | Deli
+## Çalgılar ve müzik bilgisi
+Piyanoda standart olarak kaç tuş vardır? | 66 | *88 | 100
+Klasik bir gitarın kaç teli vardır? | 4 | *6 | 8
+Kemanın kaç teli vardır? | *4 | 5 | 6
+Ney hangi tür çalgıdır? | Telli | *Üflemeli | Vurmalı
+Karadeniz müziğiyle özdeşleşmiş yaylı çalgı hangisidir? | Bağlama | *Kemençe | Ud
+Neşet Ertaş hangi çalgıyla anılır? | Ud | *Bağlama | Kanun
+Do, re, mi diye giden dizide kaç temel nota vardır? | 5 | *7 | 12
+"Dört Mevsim" eserinin bestecisi kim? | Mozart | *Vivaldi | Bach
+"Rondo alla Turca" (Türk Marşı) hangi besteciye aittir? | Vivaldi | *Mozart | Chopin
+The Beatles hangi şehirde kuruldu? | Londra | *Liverpool | Manchester
+İstiklal Marşı'nın bestecisi kimdir? | Mehmet Akif Ersoy | *Osman Zeki Üngör | Itri
+Reggae müziğiyle özdeşleşmiş sanatçı kim? | Elvis Presley | *Bob Marley | Frank Sinatra
+Barış Manço'nun çocuklarla yaptığı TV programının adı neydi? | Çocuk Saati | *7'den 77'ye | Bizim Sokak
+## Eksik kelime
+Eksik kelime: "Ali ___" (MFÖ) | *Desidero | Baba | Kemal
+Eksik kelime: "Bangır ___" (Gülşen) | *Bangır | Gümbür | Şangır
+Eksik kelime: "Cevapsız ___" (Aleyna Tilki) | Arama | *Çınlama | Mesaj
+Eksik kelime: "Düm Tek ___" (Hadise) | Düm | *Tek | Tak
+Eksik kelime: "Bir Teselli ___" (Orhan Gencebay) | *Ver | Bul | Al
+Eksik kelime: "Kuzu ___" (Tarkan) | Kuzucuk | *Kuzu | Kuzum
+Eksik kelime: "Everyway That I ___" (Sertab Erener) | Could | *Can | Want
+Eksik kelime: "Shake It Up ___" (Kenan Doğulu) | Bebeğim | *Şekerim | Canım
+Eksik kelime: "Love Me ___" (Can Bonomo) | Now | *Back | Again
+Eksik kelime: "We Could Be the ___" (maNga) | One | *Same | Best
+Eksik kelime: "Shape of ___" (Ed Sheeran) | Love | *You | Me
+Eksik kelime: "Bohemian ___" (Queen) | *Rhapsody | Symphony | Dream
+Eksik kelime: "Blinding ___" (The Weeknd) | Nights | *Lights | Eyes
+Eksik kelime: "Gangnam ___" (PSY) | *Style | Party | Dance
+Eksik kelime: "Rolling in the ___" (Adele) | Night | *Deep | Rain
+Eksik kelime: "Bad ___" (Lady Gaga) | *Romance | Habit | Dream
+Eksik kelime: "Uptown ___" (Bruno Mars) | Girl | *Funk | Love
+## Doğru mu yanlış mı
+Tarkan'ın "Şımarık" şarkısı 1997'de çıktı. Doğru mu? | *Doğru | Yanlış
+Barış Manço "Gülpembe"yi babaannesi için yazdı. Doğru mu? | *Doğru | Yanlış
+Kemanın 6 teli vardır. Doğru mu? | Doğru | *Yanlış
+Ney vurmalı bir çalgıdır. Doğru mu? | Doğru | *Yanlış
+Türkiye 2004'te Eurovision'a İstanbul'da ev sahipliği yaptı. Doğru mu? | *Doğru | Yanlış
+Mozart Avusturyalı bir bestecidir. Doğru mu? | *Doğru | Yanlış
+Beethoven ileri yaşlarında işitme yetisini kaybetti. Doğru mu? | *Doğru | Yanlış
+The Beatles Amerikalı bir gruptur. Doğru mu? | Doğru | *Yanlış
+Gitar vurmalı bir çalgıdır. Doğru mu? | Doğru | *Yanlış
+"Despacito" İspanyolca bir şarkıdır. Doğru mu? | *Doğru | Yanlış
+Zeki Müren'e "Sanat Güneşi" denir. Doğru mu? | *Doğru | Yanlış
+Sezen Aksu'nun lakabı "Süperstar"dır. Doğru mu? | Doğru | *Yanlış
+# Kendi klibinle şarkı tahmini: "Şarkı klipleri" kutusundan dosyayı seç, satırın başındaki # işaretini sil
+# Bu şarkının adı ne? | Şımarık | *Kuzu Kuzu | Dudu | ses=kuzu-kuzu.mp3
+# Bu şarkının adı ne? | *Gülpembe | Dönence | ses=gulpembe.mp3@30`;
+const GENQ = `## Genel kültür
+Türkiye'nin başkenti neresidir? | İstanbul | *Ankara | İzmir
+Penguenler uçabilir mi? | Evet | *Hayır
+Hangi gezegen "Kızıl Gezegen" olarak bilinir? | Venüs | *Mars | Jüpiter
+İstanbul hangi yılda fethedildi? | 1071 | *1453 | 1923
+Suyun kimyasal formülü nedir? | CO2 | *H2O | O2
+Türkiye'nin kaç ili vardır? | 79 | *81 | 83
+Güneş Sistemi'nin en büyük gezegeni hangisidir? | Satürn | *Jüpiter | Neptün | Dünya
+İstiklal Marşı'nın şairi kimdir? | Nazım Hikmet | *Mehmet Akif Ersoy | Yahya Kemal
+Bir üçgenin iç açıları toplamı kaç derecedir? | 90 | *180 | 360
+Ay kendi ışığını üretir mi? | Evet | *Hayır
+Hangisi bir memelidir? | Köpek balığı | *Yunus | Ahtapot
+Satrançta oyunun başında her oyuncunun kaç piyonu vardır? | 6 | *8 | 10
+Mona Lisa tablosunu kim yaptı? | Picasso | *Leonardo da Vinci | Van Gogh | Rembrandt
+Türkiye'nin en yüksek dağı hangisidir? | Erciyes | *Ağrı Dağı | Uludağ
+Hangi hayvan "çölün gemisi" olarak bilinir? | At | *Deve | Fil
+7 x 8 kaçtır? | 54 | *56 | 64
+Japonya'nın başkenti neresidir? | Kyoto | *Tokyo | Osaka
+Hangisi Karadeniz kıyısında bir ildir? | Konya | *Trabzon | Antalya
+1 kg pamuk mu daha ağırdır, 1 kg demir mi? | Demir | Pamuk | *İkisi eşit
+Suç ve Ceza romanının yazarı kimdir? | Tolstoy | *Dostoyevski | Çehov
+Hangisi bir asal sayıdır? | 9 | 15 | *17 | 21
+Olimpiyat bayrağında kaç halka vardır? | 4 | *5 | 6
+Bal arısının kaç bacağı vardır? | *6 | 8
+Kanı vücuda pompalayan organ hangisidir? | Akciğer | *Kalp | Böbrek
+Mimar Sinan'ın "ustalık eserim" dediği cami hangisidir? | Süleymaniye | *Selimiye | Şehzade
+Hangisi Türkiye'nin komşusu değildir? | Gürcistan | Bulgaristan | *Macaristan | İran
+Yüzölçümü en büyük kıta hangisidir? | Afrika | *Asya | Avrupa
+Botanik olarak domates nedir? | Sebze | *Meyve
+Türkiye Cumhuriyeti hangi yıl ilan edildi? | 1920 | *1923 | 1938
+Kutup ayıları doğal olarak nerede yaşar? | Antarktika | *Kuzey Kutbu | Amazon`;
+const SETS = {hepsi: MUSQ + '\n' + GENQ, muzik: MUSQ, genel: GENQ};
+
+const cfg = {title: 'Şarkı tahmin yarışması', dur: 20, matchLen: 10, mode: 'points', teams: true, rounds: true, vote: true, auto: true, shuf: true, bots: true,
+  autoDim: false, dimEvery: 2, comeback: true, sfx: true, bgm: true, bgmVol: 35, vol: 80, tts: false, ttsThanks: true,
+  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 500, followPts: 100};
+const S = {phase: 'lobby', qi: -1, qn: 0, match: 1, order: [], used: new Set(), cat: null, t: 0, paused: true, q: null, removed: new Set(), players: new Map(),
+  toasts: [], fl: [], parts: [], banners: [], fx: [], amb: [], time: 0, started: 0, last: {ok: 0, bad: 0}, team: [0, 0], tx2: [false, false], tx2Next: [false, false],
+  goal: {lvl: 1, c: 0}, likes: 0, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), frz: null, frzNext: null,
+  crown: null, throne: null, res: null, lastWelcome: -9, coins: 0, bt: 0, dim: 0, beat: 0};
+let Q = [], k = 1, bg = null, bgDim = -1, ws = null, ac = null, botN = 0;
+const LOCAL = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
+const clips = new Map(); let au = null, auSrc = null, an = null, freq = null;
+
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+const pick = (a, h, sh) => a[(h >>> sh) % a.length];
+const rnd = a => a[Math.random() * a.length | 0];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clip = (s, n = 12) => { const a = Array.from(String(s || '').trim() || 'izleyici'); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); };
+const alive = () => { let n = 0; for (const p of S.players.values()) if (!p.out) n++; return n; };
+const ell = (x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); };
+const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+const fmt = n => Math.round(n).toLocaleString('tr-TR');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const TH = () => THEMES[S.dim] || THEMES[0];
+const tierOf = c => TIERS.find(t => c >= t[0]) || null;
+const padXY = i => { const L = LAY[S.q.opts.length], [px, py] = L.p[i]; return [ST.x + px, ST.y + py]; };
+const frozen = p => cfg.teams && S.frz && S.frz.team === p.team && S.time < S.frz.until;
+
+/* ---------- kalıcı kayıt: seviye, rütbe, sadakat, açılan dünya ---------- */
+const REC = {v: 1, p: {}, tw: [0, 0], dim: 0}, TMP = new Map();
+let recDirty = false;
+const real = id => !/^(bot|sim):/.test(id);
+const lvl = xp => Math.floor(Math.sqrt(xp / 40)) + 1;
+function recP(id, name) {
+  let r = real(id) ? REC.p[id] : TMP.get(id);
+  if (!r) { r = {n: '', xp: 0, sc: 0, w: 0, bs: 0, c: 0, g: 0, s: 0, days: 0, ld: ''}; if (real(id)) REC.p[id] = r; else TMP.set(id, r); }
+  if (name) { r.n = clip(name); r.s = Date.now(); if (real(id)) recDirty = true; }
+  return r;
+}
+function addXP(p, n) {
+  const r = recP(p.id), a = lvl(r.xp);
+  r.xp += n; if (real(p.id)) recDirty = true;
+  p.lv = lvl(r.xp);
+  if (p.lv > a) { toast(`${p.name} seviye ${p.lv} oldu!`, '#8b5cf6'); blip('lvl'); p.jump = Math.max(p.jump, .8); }
+}
+async function recLoad() {
+  let d = null;
+  if (LOCAL) { try { const r = await fetch('/api/kayit', {cache: 'no-store'}); if (r.ok) d = await r.json(); } catch { d = null; } }
+  else { try { d = JSON.parse(localStorage.getItem('quiz-records') || 'null'); } catch { d = null; } }
+  if (d && d.p && typeof d.p === 'object') {
+    REC.p = d.p; REC.tw = Array.isArray(d.tw) ? d.tw : [0, 0]; REC.dim = d.dim | 0;
+    if (REC.dim > 0 && REC.dim < THEMES.length && S.phase === 'lobby') { S.dim = REC.dim; ambInit(); $('dim').value = S.dim; }
+  }
+  for (const p of S.players.values()) p.lv = lvl(recP(p.id).xp);
+  syncRec();
+}
+async function recSave() {
+  if (!recDirty) return;
+  recDirty = false;
+  const txt = JSON.stringify(REC);
+  if (LOCAL) { try { const r = await fetch('/api/kayit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: txt}); if (!r.ok) recDirty = true; } catch { recDirty = true; } }
+  else { try { localStorage.setItem('quiz-records', txt); } catch { /* depolama kapalı */ } }
+}
+
+/* ---------- ses: efektler, dünyaya göre müzik, sesli okuma ---------- */
+let noiseBuf = null;
+function audioInit() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume();
+  if (ac && cfg.bgm) bgmStart();
+}
+function tone(f, d, type = 'sine', v = .14, delay = 0, dest) {
+  if (!ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), gn = ac.createGain();
+  o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(gn).connect(dest || ac.destination); o.start(t); o.stop(t + d + .02);
+}
+function sweep(f1, f2, d, type = 'sine', v = .1, delay = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), gn = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+function noise(d, v, hp = 6000, delay = 0, dest) {
+  if (!ac) return;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const a = noiseBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+  const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), gn = ac.createGain();
+  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d);
+  s.connect(f).connect(gn).connect(dest || ac.destination); s.start(t); s.stop(t + d + .02);
+}
+function blip(kind, x) {
+  if (!ac || !cfg.sfx) return;
+  if (kind === 'tick') tone(880, .08, 'square', .05);
+  if (kind === 'start') { tone(523, .1, 'triangle', .12); tone(784, .16, 'triangle', .12, .09); }
+  if (kind === 'ok') { [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .13, i * .08)); noise(.25, .05, 8000, .3); }
+  if (kind === 'bad') { tone(220, .5, 'sawtooth', .07); tone(207, .5, 'sawtooth', .07, .02); }
+  if (kind === 'gift') { const b = 900 + Math.min(600, (x || 1) * 6); tone(b, .1, 'sine', .1); tone(b * 1.26, .18, 'sine', .1, .07); }
+  if (kind === 'big') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .25, 'square', .07, i * .07)); noise(.8, .12, 5000, .35); }
+  if (kind === 'goal') { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .3, 'triangle', .14, i * .1)); noise(1, .12, 4000, .4); }
+  if (kind === 'win') { [[523, 659, 784], [587, 740, 880], [659, 831, 988], [784, 988, 1175]].forEach((ch, i) => ch.forEach(f => tone(f, .45, 'triangle', .08, i * .22))); noise(1.2, .12, 4000, .9); }
+  if (kind === 'lvl') [660, 880, 1320].forEach((f, i) => tone(f, .14, 'sine', .09, i * .06));
+  if (kind === 'ice') { [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, .3, 'sine', .06, i * .05)); noise(.5, .05, 9000); }
+  if (kind === 'bolt') { noise(.7, .3, 700); tone(70, .6, 'sawtooth', .14); }
+  if (kind === 'meteor') { sweep(1500, 160, 1, 'sawtooth', .05); noise(.8, .22, 400, 1); tone(55, .7, 'sine', .3, 1); }
+  if (kind === 'throne') { [392, 523, 659, 784].forEach((f, i) => tone(f, .3, 'square', .06, i * .12)); tone(1047, .7, 'square', .06, .5); }
+  if (kind === 'warp') { sweep(140, 2600, 1.3, 'sine', .12); noise(.9, .08, 2500, .6); }
+  if (kind === 'legend') { sweep(110, 880, 1.2, 'sawtooth', .05); [[523, 659, 784, 1047], [587, 740, 880, 1175], [659, 831, 988, 1319]].forEach((ch, i) => ch.forEach(f => tone(f, .9, 'triangle', .06, 1 + i * .45))); noise(1.5, .15, 3000, 2.3); }
+}
+const BGM = {timer: null, gain: null, next: 0, step: 0, tg: -1};
+const mf = m => 440 * 2 ** ((m - 69) / 12);
+function bgmStart() {
+  if (!ac || BGM.timer) return;
+  BGM.gain = ac.createGain(); BGM.gain.gain.value = 0; BGM.gain.connect(ac.destination); BGM.tg = -1;
+  BGM.next = ac.currentTime + .1; BGM.step = 0;
+  BGM.timer = setInterval(() => {
+    const th = TH(), e = 60 / th.bpm / 2;
+    while (BGM.next < ac.currentTime + .3) {
+      const s = BGM.step, ch = th.ch[(s >> 3) % 4], t = Math.max(0, BGM.next - ac.currentTime);
+      if (s % 4 === 0) tone(mf(ch[0]), .38, 'triangle', .5, t, BGM.gain);
+      if (s % 8 === 2 || s % 8 === 6) tone(mf(ch[0] + 7), .2, 'triangle', .3, t, BGM.gain);
+      tone(mf(ch[1 + (s % 3)] + 12), .16, th.amb === 'star' ? 'sine' : 'square', th.amb === 'star' ? .14 : .07, t, BGM.gain);
+      if (th.amb === 'snow' && s % 2 === 0) tone(mf(ch[3] + 24), .12, 'sine', .06, t, BGM.gain);
+      if (s % 2 === 1) noise(.05, .12, 9000, t, BGM.gain);
+      if (s % 4 === 0) tone(60, .18, 'sine', .55, t, BGM.gain);
+      BGM.step++; BGM.next += e;
+    }
+  }, 100);
+}
+function bgmStop() { clearInterval(BGM.timer); BGM.timer = null; if (BGM.gain) { BGM.gain.disconnect(); BGM.gain = null; } }
+function bgmLevel() {
+  if (!BGM.gain) return;
+  const v = cfg.bgm && !(au && !au.paused) ? cfg.bgmVol / 100 * .22 : 0;
+  if (v !== BGM.tg) { BGM.tg = v; BGM.gain.gain.setTargetAtTime(v, ac.currentTime, .25); }
+}
+const SY = window.speechSynthesis; let trVoice = null;
+function pickVoice() {
+  if (!SY) return;
+  trVoice = SY.getVoices().find(v => /^tr([-_]|$)/i.test(v.lang)) || null;
+  $('ttsInfo').textContent = (trVoice ? `Sesli okuma: ${trVoice.name}. ` : 'Bu bilgisayarda Türkçe ses bulunamadı, sesli okuma çalışmaz. ') + 'Her dünyanın kendi telifsiz müziği vardır; şarkı klibi çalarken kısılır.';
+}
+const speakable = n => String(n).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim() || 'izleyici';
+function say(t, now) {
+  if (!SY || !trVoice) return;
+  if (!now && (SY.pending || SY.speaking)) return;
+  const u = new SpeechSynthesisUtterance(t); u.voice = trVoice; u.lang = trVoice.lang; u.rate = 1.08;
+  if (now) SY.cancel();
+  SY.speak(u);
+}
+function readQ() {
+  if (!cfg.tts || !S.q || S.q.audio) return;
+  const m = S.q.q.match(EMO);
+  say(`${m ? m[1] : S.q.q}. ${S.q.opts.map((o, i) => `${LET[i]}: ${o}`).join('. ')}`, true);
+}
+
+/* ---------- şarkı klipleri ---------- */
+function clipUrl(file) { return clips.get(file.toLowerCase()) || (LOCAL ? 'sesler/' + encodeURIComponent(file) : null); }
+function stopClip() {
+  if (au) { au.pause(); au.removeAttribute('src'); au.load(); }
+  if (auSrc) { try { auSrc.disconnect(); } catch { /* zaten ayrık */ } }
+  au = null; auSrc = null;
+}
+function playClip() {
+  stopClip();
+  const a = S.q && S.q.audio;
+  if (!a) return;
+  const src = clipUrl(a.file);
+  if (!src) return toast(`Klip bulunamadı: ${a.file}`, '#e11d48');
+  au = new Audio(src); au.volume = cfg.vol / 100;
+  au.addEventListener('loadedmetadata', () => { try { au.currentTime = a.at || 0; } catch { /* başa sar */ } }, {once: true});
+  au.addEventListener('error', () => toast(`Klip açılamadı: ${a.file}`, '#e11d48'), {once: true});
+  audioInit();
+  if (ac) {
+    try {
+      if (!an) { an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .7; freq = new Uint8Array(an.frequencyBinCount); an.connect(ac.destination); }
+      auSrc = ac.createMediaElementSource(au); auSrc.connect(an);
+    } catch { auSrc = null; }
+  }
+  if (!S.paused) au.play().catch(() => toast('Müzik başlamadı: oyun ekranına bir kez tıkla, sonra "Klibi baştan çal"', '#e11d48'));
+}
+function replayClip() {
+  audioInit();
+  if (!S.q || !S.q.audio) return;
+  if (!au) return playClip();
+  try { au.currentTime = S.q.audio.at || 0; } catch { /* yoksay */ }
+  au.play().catch(() => {});
+}
+function clipStatus() {
+  const need = [...new Set(Q.filter(q => q.audio).map(q => q.audio.file))], miss = LOCAL ? [] : need.filter(f => !clips.has(f.toLowerCase()));
+  let t = clips.size ? `${clips.size} klip seçildi.` : 'Henüz klip seçilmedi.';
+  if (need.length) t += ` Sorularda ${need.length} klip kullanılıyor.`;
+  if (miss.length) t += ` Eksik: ${miss.join(', ')}`;
+  if (LOCAL && need.length) t += ' Seçilmeyen klipler sesler klasöründen aranır.';
+  $('clipInfo').textContent = t;
+}
+
+/* ---------- oyuncular ---------- */
+function roomy(cx0, cy0, rx, ry, f, me) {
+  let best = null, bd = -1;
+  for (let n = 0; n < 8; n++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * f, c = [cx0 + Math.cos(a) * rx * r, cy0 + Math.sin(a) * ry * r];
+    let m = 1e9;
+    for (const p of S.players.values()) { if (p === me || p.out || p.fall >= 0) continue; const d = (p.tx - c[0]) ** 2 + ((p.ty - c[1]) * 1.8) ** 2; if (d < m) m = d; }
+    if (m > bd) { bd = m; best = c; }
+  }
+  return best;
+}
+function home(me) { return roomy(ST.x + NEU.x, ST.y + NEU.y, NEU.rx, NEU.ry, .88, me); }
+function spot(i, me) { const L = LAY[S.q.opts.length], [px, py] = L.p[i]; return roomy(ST.x + px, ST.y + py, L.r[0], L.r[1], .8, me); }
+function balance() { let a = 0, b = 0; for (const p of S.players.values()) if (p.team) b++; else a++; return a <= b ? 0 : 1; }
+function join(u) {
+  let p = S.players.get(u.id);
+  if (p) { if (u.name) p.name = clip(u.name); return p; }
+  const h = hash(u.id), [x, y] = home(), r = recP(u.id, u.name), d0 = today(), back = r.g > 0 || (r.ld && r.ld !== d0);
+  if (r.ld !== d0) { r.days = (r.days || 0) + 1; r.ld = d0; }
+  p = {id: u.id, name: clip(u.name), bot: !!u.bot, score: 0, streak: 0, ans: -1, at: 0, joker: false, shield: false, out: false, played: false,
+    coins: 0, mc: 0, team: balance(), nt: null, lv: lvl(r.xp), x, y, tx: x, ty: y, ph: Math.random() * 6, pop: 0, fall: -1, jump: 0, heart: 0, glow: 0,
+    bAt: 0, bPick: 0, bG: null, skin: pick(SKIN, h, 0), hair: pick(HAIR, h, 4), shirt: pick(SHIRT, h, 8), pants: pick(PANTS, h, 12), style: (h >>> 16) % 3};
+  if (cfg.mode === 'elim' && S.started && /question|reveal|board/.test(S.phase) && !(S.q && S.q.vote)) { p.out = true; p.fall = 1; }
+  S.players.set(u.id, p);
+  if (back && S.time - S.lastWelcome > 4) { S.lastWelcome = S.time; toast(`Tekrar hoş geldin ${p.name}! ${r.days}. gün · Sv ${p.lv}`, '#8b5cf6'); }
+  return p;
+}
+function setTeam(p, t) {
+  if (!cfg.teams || p.team === t) return;
+  if (/question|reveal/.test(S.phase) && !(S.q && S.q.vote)) { p.nt = t; toast(`${p.name} turdan sonra ${TEAM[t].n} takıma geçecek`, TEAM[t].c); return; }
+  p.team = t; toast(`${p.name} ${TEAM[t].n} takıma geçti`, TEAM[t].c);
+}
+function applyNT() { for (const p of S.players.values()) if (p.nt !== null) { p.team = p.nt; p.nt = null; } }
+function parseAns(t) {
+  const m = String(t).trim().toLocaleUpperCase('tr').match(/^([ABCD1-4])(?=$|[\s.,!?)\-:])/);
+  if (!m) return -1;
+  return /\d/.test(m[1]) ? +m[1] - 1 : LET.indexOf(m[1]);
+}
+function parseTeam(t) {
+  const s = String(t).toLocaleLowerCase('tr');
+  if (/(^|[^\p{L}])(kırmızı|kirmizi|kırmızi|kirmızı|red)(?=$|[^\p{L}])/u.test(s)) return 0;
+  if (/(^|[^\p{L}])(mavi|blue)(?=$|[^\p{L}])/u.test(s)) return 1;
+  return -1;
+}
+function choose(p, i) {
+  if (S.phase !== 'question' || p.out || !S.q || i < 0 || i >= S.q.opts.length || S.removed.has(i) || p.ans === i || frozen(p)) return;
+  if (p.ans < 0 && !S.q.vote) { addXP(p, 5); p.played = true; }
+  p.ans = i; p.at = S.t; [p.tx, p.ty] = spot(i, p);
+}
+function revive(p) {
+  if (!p.out || cfg.mode !== 'elim' || S.phase === 'match') return false;
+  p.out = false; p.fall = -1; p.pop = 0; p.ans = -1; [p.x, p.y] = home(p); p.tx = p.x; p.ty = p.y; return true;
+}
+function half() {
+  if (S.phase !== 'question' || !S.q || S.q.vote) return false;
+  const wrong = S.q.opts.map((_, i) => i).filter(i => i !== S.q.c && !S.removed.has(i));
+  if (wrong.length < 2) return false;
+  const i = rnd(wrong), [x, y] = padXY(i);
+  S.removed.add(i); fx('bolt', {x, y, d: .7}); blip('bolt');
+  for (const p of S.players.values()) if (p.ans === i) { p.ans = -1; [p.tx, p.ty] = home(p); if (p.bot) { p.bAt = S.q.dur - S.t + 1 + Math.random() * 2; p.bPick = S.q.c; } }
+  return true;
+}
+const trailing = t => cfg.comeback && cfg.teams && S.team[1 - t] >= 1000 && S.team[t] < S.team[1 - t] * .6;
+const finalNow = () => S.q && S.q.kind === 'final' && /question|reveal/.test(S.phase);
+const rateFor = t => cfg.teamRate * (trailing(t) ? 1.5 : 1) * (finalNow() ? 2 : 1);
+function teamPts(t, n) { if (!cfg.teams || !n) return; S.team[t] += n; floater(t ? 600 : 120, 58, '+' + fmt(n), TEAM[t].c, 24); }
+function freeze(t, by) {
+  if (S.phase === 'question' && !S.q.vote) S.frz = {team: t, until: S.time + 5}; else S.frzNext = t;
+  toast(`${by.name} buz bombası attı: ${TEAM[t].n} takım 5 sn donuk!`, '#0284c7'); blip('ice');
+  if (!RM.matches) for (const p of S.players.values()) if (p.team === t && !p.out && S.parts.length < 450) for (let i = 0; i < 3; i++) S.parts.push({x: p.x, y: p.y - 50, vx: (Math.random() - .5) * 160, vy: -Math.random() * 200, r: 0, vr: 2, c: '#e0f7ff', t: 1 + Math.random()});
+}
+function throneCheck(p) {
+  const th = S.throne;
+  if (th && th.id === p.id) { th.c = p.coins; th.name = p.name; th.team = p.team; return; }
+  if (!th || p.coins > th.c) {
+    S.throne = {id: p.id, name: p.name, c: p.coins, skin: p.skin, hair: p.hair, team: p.team};
+    if (p.coins >= 10) { banner(`${p.name} tahta oturdu!`, th ? `${th.name} tahttan indi · ${fmt(p.coins)} jeton destek` : `Yayının en büyük destekçisi · ${fmt(p.coins)} jeton`, '#d97706'); blip('throne'); }
+  }
+}
+function pickCoins() { const r = Math.random(); return r < .7 ? 1 : r < .85 ? 10 : r < .92 ? 30 : r < .96 ? 50 : r < .99 ? 100 : 500; }
+function gift(p, gf) {
+  const n = Math.max(1, +gf.count || 1), coins = Math.max(1, +gf.diamonds || 1) * n, nm = (n > 1 ? n + '× ' : '') + (gf.name || 'hediye');
+  const r = recP(p.id), t0 = tierOf(r.c);
+  p.coins += coins; p.mc += coins; S.coins += coins; r.c += coins; addXP(p, coins * 2); p.glow = 2.5;
+  const got = [];
+  if (cfg.teams && cfg.teamRate) { const tp = Math.round(coins * rateFor(p.team)); teamPts(p.team, tp); got.push(`${TEAM[p.team].n} +${fmt(tp)}`); }
+  if (coins >= cfg.gJ) { p.joker = true; got.push('2x joker'); }
+  if (coins >= cfg.gS) { if (revive(p)) got.push('oyuna döndü'); else { p.shield = true; got.push('kalkan'); } }
+  if (coins >= cfg.gF) {
+    if (cfg.teams) { freeze(1 - p.team, p); got.push(`${TEAM[1 - p.team].n} dondu`); }
+    else if (S.phase === 'question') { S.t += 5; S.q.dur += 5; got.push('+5 saniye'); }
+  }
+  if (coins >= cfg.gH && half()) got.push('yıldırım');
+  if (coins >= cfg.gT) {
+    if (cfg.teams) { if (S.phase === 'question' && !S.q.vote) S.tx2[p.team] = true; else S.tx2Next[p.team] = true; got.push('takım 2x'); fx('meteor', {team: p.team, d: 1.1}); blip('meteor'); }
+    else { S.supNext = true; got.push('süper tur'); }
+  }
+  const col = cfg.teams ? TEAM[p.team].c : '#d946ef';
+  if (coins >= cfg.gL) { S.supNext = true; got.push('süper tur', 'boyut atlama'); fx('legend', {name: p.name, sub: `${nm} · ${got.join(' · ')}`, d: 5}); blip('legend'); }
+  else if (coins >= cfg.gT) { banner(p.name, `${nm} · ${got.join(' · ')}`, col); burst(W / 2, 640, 90); blip('big'); }
+  else { toast(`${p.name}: ${nm} → ${got.join(', ') || 'teşekkürler!'}`, cfg.teams ? TEAM[p.team].c : '#ff8a1f'); blip('gift', coins); }
+  const t1 = tierOf(r.c);
+  if (t1 && (!t0 || t1[1] !== t0[1])) { banner(`${p.name} artık ${t1[1]}!`, `Toplam ${fmt(r.c)} jeton destek · rütbe ismin yanında`, t1[3]); blip('lvl'); }
+  throneCheck(p);
+  if (cfg.ttsThanks) say(coins >= cfg.gT ? `Vay! ${speakable(p.name)}, muhteşem hediye, teşekkürler!` : `${speakable(p.name)}, teşekkürler!`, coins >= cfg.gT);
+  goalAdd(coins);
+}
+function goalAdd(c) {
+  S.goal.c += c;
+  while (S.goal.c >= cfg.goal) {
+    S.goal.c -= cfg.goal; S.goal.lvl++; S.supNext = true;
+    const jump = cfg.dimEvery > 0 && (S.goal.lvl - 1) % cfg.dimEvery === 0;
+    banner('Hediye hedefi tamam!', 'Sıradaki soru süper tur: 3x puan' + (jump ? ' · boyut atlanıyor!' : '') + (cfg.goalReward ? ` · ${cfg.goalReward}` : ''), '#f59e0b');
+    burst(W / 2, 80, 140); blip('goal');
+    if (cfg.ttsThanks) say('Hediye hedefi tamamlandı! Sıradaki soru süper tur.', true);
+    if (jump) dimJump();
+  }
+}
+function like(p, n) {
+  S.likes += n; p.heart = 1;
+  if (S.likes >= cfg.likeGoal) {
+    S.likes %= cfg.likeGoal; S.lbNext = true;
+    banner('Beğeni hedefi doldu!', 'Sıradaki soruda doğru bilene +50 puan', '#ec5bb8'); burst(W / 2, 1160, 70); blip('goal');
+  }
+}
+function follow(p) {
+  if (S.followed.has(p.id)) return;
+  S.followed.add(p.id); p.score += cfg.followPts; teamPts(p.team, cfg.followPts); addXP(p, 20);
+  toast(`${p.name} takip etti: +${cfg.followPts} puan`, '#ec5bb8');
+  if (cfg.ttsThanks) say(`${speakable(p.name)}, takip için teşekkürler!`);
+}
+function share(p) {
+  const n = S.shares.get(p.id) || 0;
+  if (n >= 3) return;
+  S.shares.set(p.id, n + 1); p.score += 30; teamPts(p.team, 30); addXP(p, 10);
+  toast(`${p.name} yayını paylaştı: +30 puan`, '#10a597');
+}
+function toast(text, col) { S.toasts.push({text, col, t: 4}); if (S.toasts.length > 6) S.toasts.splice(2, 1); }
+function floater(x, y, text, col, size = 28) { S.fl.push({x, y, text, col, size, t: 1.6}); }
+function banner(t1, t2, col) { S.banners.push({t1, t2, col, t: 3.2}); if (S.banners.length > 4) S.banners.splice(1, 1); }
+function fx(kind, o) { S.fx.push({k: kind, t: 0, ...o}); }
+function burst(x, y, n) {
+  if (RM.matches) return;
+  for (let i = 0; i < n && S.parts.length < 450; i++) S.parts.push({x, y, vx: (Math.random() - .5) * 760, vy: -Math.random() * 720 - 120, r: Math.random() * 6, vr: (Math.random() - .5) * 12, c: i % 5 === 4 ? '#ffd23f' : COL[i % 4], t: 1.6 + Math.random() * 1.2});
+}
+
+/* ---------- boyutlar (dünyalar) ---------- */
+function ambInit() {
+  S.amb = [];
+  for (let i = 0; i < 48; i++) S.amb.push(newAmb(true));
+}
+function newAmb(init) {
+  const k0 = TH().amb, up = k0 === 'bubble' || k0 === 'lantern';
+  return {x: Math.random() * W, y: init ? Math.random() * H : up ? H + 20 : -20, s: Math.random(), ph: Math.random() * 6};
+}
+function dimJump(to) {
+  if (S.fx.some(f => f.k === 'warp')) return;
+  fx('warp', {d: 1.6, to: to === undefined ? (S.dim + 1) % THEMES.length : to}); blip('warp');
+}
+function switchDim(i) {
+  S.dim = i; REC.dim = i; recDirty = true; bg = null; ambInit(); $('dim').value = i;
+  banner('Boyut atlandı!', `Yeni dünya: ${TH().n}`, '#0ea5e9'); burst(W / 2, 640, 120);
+}
+
+/* ---------- olaylar (TikTok ya da simülasyon) ---------- */
+function onEvent(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.type === 'status') return setStatus(m.state, m.text);
+  const u = m.user;
+  if (!u || !u.id) return;
+  if (m.type === 'member') {
+    if (!S.players.has(u.id) && S.time - S.lastWelcome > 6 && S.toasts.length < 2) { S.lastWelcome = S.time; toast(`${clip(u.name)} geldi! Yorum yaz, oyuna katıl`, '#8b5cf6'); }
+    return;
+  }
+  const isNew = !S.players.has(u.id), p = join(u);
+  if (m.type === 'chat') {
+    const t = parseTeam(m.text);
+    if (t >= 0) { if (isNew) p.team = t; else setTeam(p, t); }
+    const a = parseAns(m.text);
+    if (a >= 0) choose(p, a);
+  }
+  else if (m.type === 'gift') gift(p, m.gift || {});
+  else if (m.type === 'like') like(p, Math.max(1, +m.count || 1));
+  else if (m.type === 'follow') follow(p);
+  else if (m.type === 'share') share(p);
+}
+
+/* ---------- akış: oylama → maç → sorular → maç sonu ---------- */
+function buildOrder() {
+  const idx = Q.map((_, i) => i);
+  if (cfg.shuf) shuffle(idx);
+  const fresh = i => !S.used.has(i);
+  if (idx.filter(fresh).length < cfg.matchLen) S.used.clear();
+  const mine = i => S.cat && Q[i].cat === S.cat, pri = idx.filter(mine), rest = idx.filter(i => !mine(i));
+  S.order = [...pri.filter(fresh), ...rest.filter(fresh), ...pri.filter(i => !fresh(i)), ...rest.filter(i => !fresh(i))];
+  S.qi = -1;
+}
+function roundKind(n) {
+  if (!cfg.rounds) return 'normal';
+  if (n === cfg.matchLen) return 'final';
+  if (n % 4 === 0) return cfg.teams && n % 8 === 0 ? 'takim' : 'hiz';
+  return 'normal';
+}
+const KIND = {hiz: ['Hız turu!', 'İlk doğru bilen 3 kişi +150, +100, +50 kapar', '#f97316', 'Hız turu'],
+  takim: ['Takım turu!', 'Takımının çoğunluğu doğru şıktaysa herkese +150', '#8b5cf6', 'Takım turu'],
+  final: ['Final sorusu!', '3x puan · yanlışta puanın %30u gider · hediyeler takıma 2x', '#e11d48', 'Final 3x']};
+function startMatch() {
+  if (S.res) S.match++;
+  S.qn = 0; S.team = [0, 0]; S.res = null; S.started = 0;
+  applyNT();
+  for (const p of S.players.values()) Object.assign(p, {score: 0, mc: 0, streak: 0, out: false, fall: -1, ans: -1, played: false});
+  buildOrder();
+  if (cfg.autoDim && S.match > 1) dimJump();
+}
+function nextQ() {
+  if (!Q.length) return;
+  S.qi++;
+  if (S.qi >= S.order.length) { buildOrder(); S.qi = 0; }
+  S.qn++;
+  const idx = S.order[S.qi], q = Q[idx], kind = roundKind(S.qn), dur = kind === 'hiz' ? Math.max(6, Math.round(cfg.dur * .6)) : cfg.dur;
+  S.used.add(idx);
+  S.q = {...q, dur, kind}; S.removed = new Set(); S.phase = 'question'; S.t = dur; S.paused = false;
+  S.sup = S.supNext; S.supNext = false; S.lb = S.lbNext; S.lbNext = false; S.tx2 = S.tx2Next; S.tx2Next = [false, false];
+  S.frz = S.frzNext !== null ? {team: S.frzNext, until: S.time + 5} : null; S.frzNext = null;
+  for (const p of S.players.values()) {
+    p.ans = -1;
+    if (p.out) continue;
+    if (p.fall >= 0) { p.fall = -1; p.pop = 0; [p.x, p.y] = home(p); }
+    [p.tx, p.ty] = home(p);
+    if (p.bot) {
+      p.bAt = 1 + Math.random() * Math.max(1, dur - 4);
+      p.bPick = Math.random() < .6 ? q.c : Math.random() * q.opts.length | 0;
+      p.bG = Math.random() < .06 ? [1 + Math.random() * (dur - 3), pickCoins()] : null;
+    }
+  }
+  if (S.qn === 1) S.started = alive();
+  blip('start'); playClip(); readQ();
+  if (KIND[kind]) banner(...KIND[kind].slice(0, 3));
+  if (S.sup) banner('Süper tur!', 'Bu soruda doğru cevap 3x puan', '#f59e0b');
+  sync();
+}
+function startVote() {
+  const cats = [...new Set(Q.map(q => q.cat).filter(Boolean))];
+  if (!cfg.vote || cats.length < 2) return false;
+  const opts = [...shuffle(cats).slice(0, 3), 'Karışık'];
+  S.q = {q: 'Sonraki maçın konusu ne olsun?', opts, c: -1, vote: true, kind: 'vote', dur: 12};
+  S.removed = new Set(); S.phase = 'question'; S.t = 12; S.paused = false; S.frz = null;
+  for (const p of S.players.values()) {
+    p.ans = -1;
+    if (p.out || p.fall >= 0) { p.out = false; p.fall = -1; p.pop = 0; [p.x, p.y] = home(p); }
+    [p.tx, p.ty] = home(p);
+    if (p.bot) { p.bAt = 1 + Math.random() * 8; p.bPick = Math.random() * opts.length | 0; p.bG = null; }
+  }
+  blip('start'); sync();
+  return true;
+}
+function tallyVote() {
+  const q = S.q, cnt = q.opts.map(() => 0);
+  for (const p of S.players.values()) if (p.ans >= 0) cnt[p.ans]++;
+  const max = Math.max(...cnt), w = rnd(cnt.map((c, i) => c === max ? i : -1).filter(i => i >= 0));
+  q.c = w; S.cat = q.opts[w] === 'Karışık' ? null : q.opts[w];
+  S.phase = 'reveal'; S.t = 3; S.last = {ok: cnt[w], bad: 0};
+  for (const p of S.players.values()) if (p.ans === w) p.jump = 1;
+  banner('Sonraki konu', q.opts[w], DK[w]); blip('ok');
+  sync();
+}
+function reveal() {
+  if (S.phase !== 'question') return;
+  if (S.q.vote) return tallyVote();
+  S.phase = 'reveal'; S.t = 5;
+  const q = S.q, c = q.c, elim = cfg.mode === 'elim', kind = q.kind;
+  let ok = 0, bad = 0;
+  const winners = [...S.players.values()].filter(p => !p.out && p.ans === c), few = winners.length <= 6;
+  const spare = elim && winners.length === 0 && alive() > 0;
+  const fast = kind === 'hiz' ? [...winners].sort((a, b) => b.at - a.at).slice(0, 3) : [];
+  if (spare) toast('Kimse bilemedi, bu tur kimse elenmiyor!', '#e11d48');
+  for (const p of S.players.values()) {
+    if (p.out) continue;
+    const wrong = p.ans >= 0 && p.ans !== c, none = p.ans < 0;
+    if (p.ans === c) {
+      const base = 100 + Math.round(50 * Math.max(0, p.at) / q.dur) + Math.min(p.streak, 5) * 20 + ([150, 100, 50][fast.indexOf(p)] || 0);
+      const pts = Math.round(base * (p.joker ? 2 : 1) * (cfg.teams && S.tx2[p.team] ? 2 : 1) * (S.sup ? 3 : 1) * (kind === 'final' ? 3 : 1)) + (S.lb ? 50 : 0);
+      p.score += pts; p.streak++; p.jump = 1.2; p.joker = false; ok++;
+      const r = recP(p.id); r.sc += pts; r.bs = Math.max(r.bs, p.streak); addXP(p, 20);
+      if (cfg.teams) S.team[p.team] += pts;
+      if (few) floater(p.x, p.y - 112, '+' + fmt(pts), '#16a34a');
+      if ([3, 5, 10].includes(p.streak)) toast(`${p.name} üst üste ${p.streak} doğru!`, '#f97316');
+    } else if (wrong || (none && elim)) {
+      bad++;
+      if (wrong) p.joker = false;
+      if (spare) { p.streak = 0; [p.tx, p.ty] = home(p); }
+      else if (p.shield) { p.shield = false; floater(p.x, p.y - 112, 'Kalkan!', '#3b6cf6'); [p.tx, p.ty] = home(p); }
+      else {
+        p.streak = 0; p.fall = 0; if (elim) p.out = true;
+        if (kind === 'final' && wrong && p.score > 0) { const lose = Math.round(p.score * .3); p.score -= lose; if (few) floater(p.x, p.y - 112, '-' + fmt(lose), '#e11d48'); }
+      }
+    } else p.streak = 0;
+  }
+  if (fast.length) toast(`Hız turu: ${fast.map(p => p.name).join(', ')} bonus kaptı!`, '#f97316');
+  if (kind === 'takim' && cfg.teams) for (const t of [0, 1]) {
+    const cnt = q.opts.map(() => 0); let n = 0;
+    for (const p of S.players.values()) if (!p.out && p.team === t && p.ans >= 0) { cnt[p.ans]++; n++; }
+    if (n && cnt.indexOf(Math.max(...cnt)) === c) {
+      let m = 0;
+      for (const p of S.players.values()) if (!p.out && p.team === t) { p.score += 150; recP(p.id).sc += 150; m++; }
+      S.team[t] += 150 * m; toast(`${TEAM[t].n} takımın çoğunluğu bildi: herkese +150!`, TEAM[t].c);
+    }
+  }
+  if (!few && ok) { const [x, y] = padXY(c); floater(x, y - 60, `${ok} kişi doğru!`, '#16a34a', 34); }
+  S.last = {ok, bad};
+  blip(ok ? 'ok' : 'bad');
+  if (cfg.tts && !q.audio) say(`Doğru cevap ${LET[c]}: ${q.opts[c]}`, true);
+  sync();
+}
+const matchOver = () => S.qn >= cfg.matchLen || (cfg.mode === 'elim' && S.started >= 2 && alive() <= 1);
+function endMatch() {
+  stopClip();
+  S.phase = 'match'; S.t = 8;
+  const rk = ranked(), mvp = rk[0] && rk[0].score > 0 ? rk[0] : null, sp = [...S.players.values()].sort((a, b) => b.mc - a.mc)[0];
+  const team = cfg.teams && S.team[0] !== S.team[1] ? (S.team[0] > S.team[1] ? 0 : 1) : -1;
+  S.res = {team, mvp: mvp && {name: mvp.name, score: mvp.score}, sup: sp && sp.mc > 0 ? {name: sp.name, c: sp.mc} : null};
+  if (team >= 0) { REC.tw[team] = (REC.tw[team] || 0) + 1; }
+  for (const p of S.players.values()) if (p.played) recP(p.id).g++;
+  if (mvp) { recP(mvp.id).w++; addXP(mvp, 100); mvp.jump = 3; }
+  recDirty = true; recSave(); syncRec();
+  burst(W / 2, 300, 160); blip('win');
+  if (cfg.ttsThanks || cfg.tts) say((team >= 0 ? `${TEAM[team].n} takım kazandı! ` : '') + (mvp ? `Maçın yıldızı ${speakable(mvp.name)}!` : ''), true);
+  sync();
+}
+function newRound() { if (!startVote()) { startMatch(); nextQ(); } }
+function advance() {
+  if (S.phase === 'question') return reveal();
+  if (S.phase === 'reveal') {
+    stopClip();
+    if (S.q && S.q.vote) { startMatch(); return nextQ(); }
+    if (matchOver()) return endMatch();
+    S.phase = 'board'; S.t = 5; applyNT(); return sync();
+  }
+  if (S.phase === 'board' && cfg.auto) return nextQ();
+  if (S.phase === 'match' && cfg.auto) newRound();
+}
+function resetGame(clear) {
+  stopClip();
+  if (clear) S.players.clear();
+  Object.assign(S, {phase: 'lobby', qi: -1, qn: 0, match: 1, q: null, paused: true, t: 0, started: 0, removed: new Set(), team: [0, 0], tx2: [false, false], tx2Next: [false, false],
+    goal: {lvl: 1, c: 0}, likes: 0, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), res: null, coins: 0, throne: null, frz: null, frzNext: null, cat: null});
+  for (const p of S.players.values()) { Object.assign(p, {score: 0, mc: 0, coins: 0, streak: 0, out: false, fall: -1, joker: false, shield: false, ans: -1, pop: 0, played: false}); [p.x, p.y] = home(p); p.tx = p.x; p.ty = p.y; }
+  sync();
+}
+function play() {
+  audioInit();
+  if (!Q.length) return toast('Soru listesi boş', '#ff4d5e');
+  if (S.phase === 'lobby') { startMatch(); nextQ(); }
+  else if (S.phase === 'match') newRound();
+  else { S.paused = !S.paused; if (au) { if (S.paused) au.pause(); else au.play().catch(() => {}); } }
+  sync();
+}
+function revealNow() { if (S.phase === 'question') reveal(); }
+function next() {
+  audioInit();
+  if (S.phase === 'question') reveal();
+  else if (S.phase === 'reveal' || S.phase === 'board') { if (S.q && S.q.vote) { stopClip(); startMatch(); nextQ(); } else { stopClip(); if (matchOver()) endMatch(); else nextQ(); } }
+  else if (S.phase === 'match') newRound();
+  else play();
+}
+
+/* ---------- güncelleme ---------- */
+function runBots() {
+  const el = S.q.dur - S.t;
+  for (const p of S.players.values()) {
+    if (!p.bot || p.out) continue;
+    if (p.bAt && el >= p.bAt && !frozen(p)) { p.bAt = 0; let i = p.bPick; if (S.removed.has(i)) i = S.q.vote ? 0 : S.q.c; choose(p, i); }
+    if (p.bG && el >= p.bG[0]) { const c = p.bG[1]; p.bG = null; gift(p, {name: c >= 100 ? 'büyük hediye' : c >= 10 ? 'hediye' : 'Gül', diamonds: c, count: 1}); }
+  }
+}
+function botLife(dt) {
+  S.bt += dt;
+  if (S.bt < .5) return;
+  S.bt = 0;
+  const bots = [...S.players.values()].filter(p => p.bot);
+  if (!bots.length) return;
+  if (Math.random() < .7) { const b = rnd(bots); onEvent({type: 'like', user: {id: b.id, name: b.name}, count: 3 + Math.random() * 15 | 0}); }
+  if (Math.random() < .015) { const b = rnd(bots); onEvent({type: 'follow', user: {id: b.id, name: b.name}}); }
+  if (Math.random() < .005) { const b = rnd(bots); onEvent({type: 'share', user: {id: b.id, name: b.name}}); }
+}
+function updAmb(dt) {
+  if (RM.matches) return;
+  const kd = TH().amb;
+  for (const a of S.amb) {
+    if (kd === 'confetti') { a.y += (30 + a.s * 40) * dt; a.x += Math.sin(S.time + a.ph) * 14 * dt; }
+    else if (kd === 'snow') { a.y += (30 + a.s * 45) * dt; a.x += Math.sin(S.time * .8 + a.ph) * 20 * dt; }
+    else if (kd === 'bubble') { a.y -= (30 + a.s * 55) * dt; a.x += Math.sin(S.time * 2 + a.ph) * 14 * dt; }
+    else if (kd === 'lantern') { a.y -= (14 + a.s * 18) * dt; a.x += Math.sin(S.time * .5 + a.ph) * 8 * dt; }
+    if (a.y > H + 30 || a.y < -30) Object.assign(a, newAmb(false));
+  }
+}
+function update(dt) {
+  S.time += dt;
+  const th = TH(); S.beat = RM.matches ? 0 : (1 - ((S.time * th.bpm / 60) % 1)) ** 3;
+  const timed = S.phase === 'question' || S.phase === 'reveal' || ((S.phase === 'board' || S.phase === 'match') && cfg.auto);
+  if (!S.paused && timed && !S.fx.some(f => f.k === 'legend')) {
+    const before = Math.ceil(S.t);
+    S.t -= dt;
+    if (S.phase === 'question') { if (Math.ceil(S.t) < before && before <= 5 && before > 1 && !au) blip('tick'); if (cfg.bots) runBots(); }
+    if (S.t <= 0) advance();
+  }
+  if (cfg.bots) botLife(dt);
+  for (const p of S.players.values()) {
+    p.ph += dt;
+    if (p.pop < 1) p.pop += dt;
+    if (p.jump > 0) p.jump -= dt;
+    if (p.heart > 0) p.heart -= dt * .9;
+    if (p.glow > 0) p.glow -= dt;
+    if (p.fall >= 0 && p.fall < 1) p.fall = Math.min(1, p.fall + dt * 1.3);
+    if (p.fall < 0 && !frozen(p)) {
+      const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = 260 * dt;
+      if (d > v) { p.x += dx / d * v; p.y += dy / d * v; } else { p.x = p.tx; p.y = p.ty; }
+    }
+  }
+  for (const t of S.toasts.slice(0, 2)) t.t -= dt;
+  S.toasts = S.toasts.filter(t => t.t > 0);
+  for (const f of S.fl) f.t -= dt;
+  S.fl = S.fl.filter(f => f.t > 0);
+  if (S.banners[0]) { S.banners[0].t -= dt * Math.min(3, S.banners.length); if (S.banners[0].t <= 0) S.banners.shift(); }
+  for (const c of S.parts) { c.vy += 650 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; c.t -= dt; }
+  S.parts = S.parts.filter(c => c.t > 0 && c.y < H + 20);
+  for (const f of S.fx) {
+    f.t += dt;
+    if (f.k === 'warp' && !f.sw && f.t >= f.d / 2) { f.sw = 1; switchDim(f.to); }
+    if (f.k === 'meteor' && !f.hit && f.t >= f.d) { f.hit = 1; burst(f.team ? 600 : 120, 34, 70); }
+    if (f.k === 'legend' && !f.done && f.t >= f.d) { f.done = 1; dimJump(); }
+  }
+  S.fx = S.fx.filter(f => f.t < f.d);
+  updAmb(dt);
+  bgmLevel();
+}
+
+/* ---------- çizim ---------- */
+function wrap(t, maxW) {
+  const words = String(t).split(/\s+/), lines = []; let l = '';
+  for (const w of words) { const s = l ? l + ' ' + w : w; if (g.measureText(s).width > maxW && l) { lines.push(l); l = w; } else l = s; }
+  if (l) lines.push(l);
+  return lines;
+}
+function fit(t, maxW, maxL, big, small, wt = 800) {
+  for (let s = big; s >= small; s -= 2) { g.font = `${wt} ${s}px ${F}`; const L = wrap(t, maxW); if (L.length <= maxL && L.every(l => g.measureText(l).width <= maxW)) return {s, L}; }
+  g.font = `${wt} ${small}px ${F}`;
+  let L = wrap(t, maxW);
+  if (L.length > maxL) { L = L.slice(0, maxL); L[maxL - 1] += '…'; }
+  return {s: small, L};
+}
+function lines(T, x, cy, lh) { let y = cy - (T.L.length - 1) * lh / 2; for (const l of T.L) { g.fillText(l, x, y); y += lh; } }
+function pill(x, y, text, bgc, fg, right, h = 38) {
+  g.font = `800 ${h < 36 ? 18 : 20}px ${F}`; const w = g.measureText(text).width + 28, X = right ? x - w : x;
+  g.fillStyle = bgc; rr(X, y, w, h, h / 2); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, X + w / 2, y + h / 2 + 1);
+  return w;
+}
+function outlined(t, x, y, fill, stroke) { g.lineWidth = 4; g.strokeStyle = stroke; g.strokeText(t, x, y); g.fillStyle = fill; g.fillText(t, x, y); }
+function makeBG() {
+  const th = TH(), c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const b = c.getContext('2d'); b.scale(k, k);
+  const gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
+  b.fillStyle = gr; b.fillRect(0, 0, W, H);
+  let s = 11 + S.dim * 7; const rn = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const radial = (x, y, r, col, a) => { const rg = b.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); b.globalAlpha = a; b.fillStyle = rg; b.fillRect(x - r, y - r, r * 2, r * 2); b.globalAlpha = 1; };
+  if (th.amb === 'confetti') {
+    b.fillStyle = '#fff'; b.globalAlpha = .1;
+    for (let y = 18, r = 0; y < H; y += 34, r++) for (let x = r % 2 ? 17 : 0; x < W; x += 34) { b.beginPath(); b.arc(x, y, 2.2, 0, 7); b.fill(); }
+    b.globalAlpha = .9;
+    for (let i = 0; i < 90; i++) {
+      const x = rn() * W, y = rn() * H, rot = rn() * 6;
+      if (((x - ST.x) / (ST.rx + 20)) ** 2 + ((y - ST.y - 20) / (ST.ry + 50)) ** 2 < 1 || y < 560 || y > 1056) continue;
+      b.save(); b.translate(x, y); b.rotate(rot); b.fillStyle = COL[i % 4]; b.fillRect(-7, -3, 14, 6); b.restore();
+    }
+  } else if (th.amb === 'lantern') {
+    radial(360, 600, 330, '#fff3b0', .9);
+    b.fillStyle = '#ffe08a'; b.globalAlpha = .95; b.beginPath(); b.arc(360, 600, 150, 0, 7); b.fill();
+    b.globalAlpha = 1; b.fillStyle = '#c2416a';
+    b.beginPath(); b.moveTo(0, 690); b.bezierCurveTo(160, 600, 260, 700, 380, 660); b.bezierCurveTo(520, 610, 620, 650, 720, 620); b.lineTo(720, H); b.lineTo(0, H); b.fill();
+    b.fillStyle = '#8f2350';
+    b.beginPath(); b.moveTo(0, 820); b.bezierCurveTo(200, 740, 420, 860, 720, 760); b.lineTo(720, H); b.lineTo(0, H); b.fill();
+  } else if (th.amb === 'bubble') {
+    b.fillStyle = '#fff';
+    for (let i = 0; i < 6; i++) { const x = 40 + i * 130; b.globalAlpha = .07; b.beginPath(); b.moveTo(x, -10); b.lineTo(x + 70, -10); b.lineTo(x + 170, H * .8); b.lineTo(x + 60, H * .8); b.fill(); }
+    b.globalAlpha = .55; b.strokeStyle = '#0b8a8f'; b.lineWidth = 12; b.lineCap = 'round';
+    for (const [x0, h0] of [[24, 340], [58, 260], [664, 320], [700, 240]]) { b.beginPath(); b.moveTo(x0, H); for (let y = 0; y < h0; y += 20) b.lineTo(x0 + Math.sin(y / 30) * 14, H - y); b.stroke(); }
+    b.globalAlpha = 1;
+  } else if (th.amb === 'star') {
+    radial(160, 640, 260, '#ff4fa0', .28); radial(560, 980, 300, '#22d3ee', .22); radial(600, 560, 200, '#8b5cf6', .2);
+    b.fillStyle = '#fff';
+    for (let i = 0; i < 170; i++) { b.globalAlpha = .2 + rn() * .6; b.beginPath(); b.arc(rn() * W, rn() * H, rn() * 1.4 + .3, 0, 7); b.fill(); }
+    b.globalAlpha = 1;
+    const pg = b.createLinearGradient(566, 514, 658, 606); pg.addColorStop(0, '#ffb27a'); pg.addColorStop(1, '#c2410c');
+    b.fillStyle = pg; b.beginPath(); b.arc(612, 560, 46, 0, 7); b.fill();
+    b.strokeStyle = '#ffe1c2'; b.lineWidth = 4; b.beginPath(); b.ellipse(612, 562, 82, 18, -.25, 0, 7); b.stroke();
+  } else if (th.amb === 'snow') {
+    radial(360, 520, 300, '#9fd3ff', .25);
+    b.fillStyle = '#e8f4fb';
+    b.beginPath(); b.moveTo(0, 760); b.bezierCurveTo(140, 680, 260, 760, 360, 740); b.bezierCurveTo(470, 720, 600, 660, 720, 720); b.lineTo(720, H); b.lineTo(0, H); b.fill();
+    b.fillStyle = '#0f3d5c';
+    for (const [x, y, s0] of [[46, 760, 1], [100, 790, .8], [630, 740, 1.1], [690, 780, .8], [580, 770, .7]]) for (let i = 0; i < 3; i++) { const w0 = 34 * s0 * (1 - i * .22), y0 = y - i * 26 * s0; b.beginPath(); b.moveTo(x, y0 - 40 * s0); b.lineTo(x + w0, y0); b.lineTo(x - w0, y0); b.fill(); }
+    for (let i = 0; i < 26; i++) { const x = 20 + i * 27, y = 566 + Math.sin(i / 3) * 14; b.fillStyle = ['#ff4d5e', '#ffd23f', '#22c55e', '#38bdf8'][i % 4]; b.beginPath(); b.arc(x, y, 4, 0, 7); b.fill(); }
+  }
+  bg = c; bgDim = S.dim;
+}
+function drawAmb() {
+  const kd = TH().amb;
+  for (const a of S.amb) {
+    if (kd === 'confetti') { g.save(); g.translate(a.x, a.y); g.rotate(a.ph + S.time * (1 + a.s)); g.fillStyle = COL[(a.ph * 10 | 0) % 4]; g.globalAlpha = .7; g.fillRect(-5, -2.5, 10, 5); g.restore(); }
+    else if (kd === 'snow') { g.globalAlpha = .85; g.fillStyle = '#fff'; g.beginPath(); g.arc(a.x, a.y, 1.5 + a.s * 2.8, 0, 7); g.fill(); }
+    else if (kd === 'bubble') { g.globalAlpha = .5; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(a.x, a.y, 3 + a.s * 7, 0, 7); g.stroke(); }
+    else if (kd === 'lantern') {
+      g.globalAlpha = .35; g.fillStyle = '#ffcf70'; g.beginPath(); g.arc(a.x, a.y, 12 + a.s * 6, 0, 7); g.fill();
+      g.globalAlpha = .95; g.fillStyle = '#ff8a3d'; rr(a.x - 5, a.y - 7, 10, 13, 4); g.fillStyle = '#ffe9a8'; rr(a.x - 2.5, a.y - 3, 5, 6, 2);
+    }
+    else if (kd === 'star') { g.globalAlpha = .25 + .75 * Math.abs(Math.sin(S.time * (1 + a.s) + a.ph)); g.fillStyle = '#fff'; g.beginPath(); g.arc(a.x, a.y, .8 + a.s * 1.6, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1;
+}
+function drawSpots() {
+  const th = TH();
+  g.fillStyle = th.beam;
+  for (const [ox, ph] of [[70, 0], [650, Math.PI]]) {
+    const a = RM.matches ? (ox < 360 ? .3 : -.3) : Math.sin(S.time * .55 + ph) * .38, x2 = ox + Math.sin(a) * 950, y2 = Math.cos(a) * 950;
+    g.globalAlpha = .045 + .05 * S.beat;
+    g.beginPath(); g.moveTo(ox - 10, -20); g.lineTo(ox + 10, -20); g.lineTo(x2 + 130, y2); g.lineTo(x2 - 130, y2); g.closePath(); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function drawTop() {
+  const y = 12, h = 42;
+  if (!cfg.teams) {
+    pill(28, y + 2, cfg.mode === 'elim' ? 'Eleme modu' : 'Puan modu', 'rgba(255,255,255,.2)', '#fff');
+    pill(692, y + 2, `${alive()} oyuncu`, '#fff', '#1a36b8', true);
+    return;
+  }
+  const cnt = [0, 0]; for (const p of S.players.values()) if (!p.out) cnt[p.team]++;
+  const tot = S.team[0] + S.team[1], f = tot ? Math.min(.92, Math.max(.08, S.team[0] / tot)) : .5, bx = 28, bw = 664;
+  g.save(); g.beginPath(); g.roundRect(bx, y, bw, h, 21); g.clip();
+  g.fillStyle = TEAM[1].c; g.fillRect(bx, y, bw, h); g.fillStyle = TEAM[0].c; g.fillRect(bx, y, bw * f, h);
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx, y, bw, h / 2);
+  g.fillStyle = '#fff'; g.fillRect(bx + bw * f - 2, y, 4, h);
+  g.restore();
+  const tag = t => [S.tx2[t] && '2x', trailing(t) && 'geri dönüş 1,5x', finalNow() && 'final: hediye 2x'].filter(Boolean).join(' · ');
+  g.font = `800 19px ${F}`; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  const t0 = tag(0), t1 = tag(1);
+  g.textAlign = 'left'; g.fillText(`${TEAM[0].n} (${cnt[0]}) ${fmt(S.team[0])}${t0 ? '  ' + t0 : ''}`, bx + 16, y + h / 2 + 1);
+  g.textAlign = 'right'; g.fillText(`${t1 ? t1 + '  ' : ''}${fmt(S.team[1])} (${cnt[1]}) ${TEAM[1].n}`, bx + bw - 16, y + h / 2 + 1);
+}
+function drawGoal() {
+  const x = 28, y = 60, w = 664, h = 34, f = Math.min(1, S.goal.c / cfg.goal);
+  g.fillStyle = 'rgba(6,16,90,.5)'; rr(x, y, w, h, 17);
+  if (f > 0) { const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#ff9f1c'); gr.addColorStop(1, '#ffd23f'); g.fillStyle = gr; rr(x, y, Math.max(h, w * f), h, 17); }
+  const left = cfg.dimEvery > 0 ? cfg.dimEvery - ((S.goal.lvl - 1) % cfg.dimEvery) : 0;
+  const t = S.sup && S.phase === 'question' ? 'Süper tur: bu soruda doğru cevap 3x puan!' : S.supNext ? 'Hedef tamam: sıradaki soru süper tur (3x)'
+    : `Hediye hedefi: ${fmt(S.goal.c)} / ${fmt(cfg.goal)} jeton → süper tur 3x${left ? ` · ${left === 1 ? 'bu hedefte' : left + ' hedefte'} boyut atla` : ''}${cfg.goalReward ? ' · ' + cfg.goalReward : ''}`;
+  const T = fit(t, w - 30, 1, 18, 12); g.textAlign = 'center'; g.textBaseline = 'middle';
+  outlined(T.L[0], x + w / 2, y + h / 2 + 1, '#fff', 'rgba(40,20,0,.55)');
+}
+function boardFrame() {
+  const {x, y, w, h} = B, gold = S.sup && /question|reveal/.test(S.phase) && !(S.q && S.q.vote), fin = S.q && S.q.kind === 'final' && /question|reveal/.test(S.phase);
+  g.fillStyle = 'rgba(6,14,70,.35)'; rr(x + 4, y + 12, w, h, 28);
+  g.fillStyle = gold ? '#fff8e1' : '#fff'; rr(x, y, w, h, 28);
+  g.strokeStyle = fin ? '#e11d48' : gold ? '#f59e0b' : '#ffc233'; g.lineWidth = gold || fin ? 8 + 3 * S.beat : 6; g.beginPath(); g.roundRect(x + 3, y + 3, w - 6, h - 6, 25); g.stroke();
+}
+function qBoard() {
+  const q = S.q, {x, y, w, h} = B, n = q.opts.length, rv = S.phase !== 'question';
+  g.textBaseline = 'middle'; g.textAlign = 'left';
+  let hx = x + 24;
+  const P = (t, c) => { if (hx < x + w - 150) hx += pill(hx, y + 22, t, c, '#fff', false, 34) + 6; };
+  if (q.vote) P('Oylama', '#0ea5e9');
+  if (KIND[q.kind]) P(KIND[q.kind][3], KIND[q.kind][2]);
+  if (S.sup && !q.vote) P('Süper tur 3x', '#f59e0b');
+  if (S.lb && !q.vote) P('+50 beğeni', '#ec5bb8');
+  if (cfg.teams && (S.tx2[0] || S.tx2[1]) && !q.vote) P(`${S.tx2[0] && S.tx2[1] ? 'İki takım' : TEAM[S.tx2[0] ? 0 : 1].n} 2x`, S.tx2[0] ? TEAM[0].c : TEAM[1].c);
+  if (hx === x + 24) { g.fillStyle = '#5b6390'; const T = fit(`Maç ${S.match} · Soru ${S.qn}/${cfg.matchLen}${q.cat ? ' · ' + q.cat : ''}`, w - 190, 1, 21, 15, 700); g.textAlign = 'left'; g.fillText(T.L[0], x + 30, y + 40); }
+  g.textAlign = 'right';
+  if (!rv) { const s = Math.ceil(Math.max(0, S.t)); g.fillStyle = s <= 5 ? '#e11d48' : '#141a33'; g.font = `800 30px ${F}`; g.fillText(`${s} sn`, x + w - 30, y + 40); }
+  else { g.fillStyle = '#15803d'; g.font = `800 21px ${F}`; g.fillText(q.vote ? `${S.last.ok} oy` : `${S.last.ok} doğru, ${S.last.bad} yanlış`, x + w - 30, y + 40); }
+  g.fillStyle = '#141a33'; g.textAlign = 'center';
+  if (q.audio) { const T = fit(q.q, w - 70, 2, 36, 24); lines(T, x + w / 2, y + 92, T.s * 1.1); drawMusic(x + w / 2, y + 166); }
+  else if (EMO.test(q.q)) {
+    const [, a, b] = q.q.match(EMO), T = fit(a, w - 70, 1, 34, 22); lines(T, x + w / 2, y + 92, 34);
+    let fs = 64; g.font = `${fs}px ${F}`; const ew = g.measureText(b.trim()).width; if (ew > w - 70) { fs = Math.floor(fs * (w - 70) / ew); g.font = `${fs}px ${F}`; }
+    g.fillText(b.trim(), x + w / 2, y + 160);
+  }
+  else { const T = fit(q.q, w - 70, 3, 40, 24); lines(T, x + w / 2, y + 128, T.s * 1.12); }
+  const cols = n === 4 ? 2 : n, rows = n === 4 ? 2 : 1, gap = 12, cw = (w - 48 - gap * (cols - 1)) / cols, top = y + 214, ch = rows === 2 ? 64 : 140;
+  const cnt = q.opts.map(() => 0), tc = [q.opts.map(() => 0), q.opts.map(() => 0)];
+  for (const p of S.players.values()) if (!p.out && p.ans >= 0) { cnt[p.ans]++; tc[p.team][p.ans]++; }
+  const maj = q.kind === 'takim' && cfg.teams ? tc.map(a => Math.max(...a) > 0 ? a.indexOf(Math.max(...a)) : -1) : [-1, -1];
+  for (let i = 0; i < n; i++) {
+    const X = x + 24 + (i % cols) * (cw + gap), Y = top + (i / cols | 0) * (ch + gap);
+    const ok = rv && i === q.c, dim = S.removed.has(i) || (rv && !ok);
+    g.globalAlpha = dim ? .32 : 1;
+    g.fillStyle = COL[i]; rr(X, Y, cw, ch, 16);
+    if (ok) { g.strokeStyle = '#15803d'; g.lineWidth = 6; g.beginPath(); g.roundRect(X - 3, Y - 3, cw + 6, ch + 6, 18); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(X + 30, Y + ch / 2, 19, 0, 7); g.fill();
+    g.fillStyle = DK[i]; g.font = `800 24px ${F}`; g.textAlign = 'center'; g.fillText(ok ? '✓' : LET[i], X + 30, Y + ch / 2 + 1);
+    g.fillStyle = TXT[i]; g.textAlign = 'left';
+    const T2 = fit(q.opts[i], cw - 76, rows === 2 ? 2 : 3, 26, 16); lines(T2, X + 58, Y + ch / 2 + 1, T2.s * 1.08);
+    g.globalAlpha = 1;
+    if (!S.removed.has(i)) { g.font = `800 17px ${F}`; const t = String(cnt[i]), tw = Math.max(34, g.measureText(t).width + 18); g.fillStyle = '#141a33'; rr(X + cw - tw - 6, Y - 12, tw, 26, 13); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, X + cw - tw / 2 - 6, Y + 1); }
+    maj.forEach((m, t) => { if (m === i) { g.fillStyle = TEAM[t].c; rr(X + 8 + t * 34, Y + ch - 22, 30, 18, 9); g.fillStyle = '#fff'; g.font = `800 12px ${F}`; g.textAlign = 'center'; g.fillText(t ? 'M' : 'K', X + 23 + t * 34, Y + ch - 12); } });
+  }
+  const bx = x + 30, by = y + h - 26, bw = w - 60;
+  g.fillStyle = '#e6e9f7'; rr(bx, by, bw, 12, 6);
+  if (!rv) { g.fillStyle = S.t <= 5 ? '#e11d48' : '#ffb020'; rr(bx, by, Math.max(12, bw * Math.max(0, S.t / q.dur)), 12, 6); }
+  else { g.fillStyle = '#22c55e'; rr(bx, by, bw, 12, 6); }
+}
+function drawMusic(cx0, cy0) {
+  const on = au && !au.paused;
+  if (on && an) an.getByteFrequencyData(freq);
+  const n = 11, bw = 14, gap = 8;
+  for (let side = -1; side <= 1; side += 2) for (let i = 0; i < n; i++) {
+    const bin = Math.round(1 + (i / (n - 1)) ** 2 * 60);
+    const v = on ? (an ? Math.min(1, freq[bin] / 255 * (1 + i * .12)) : (Math.sin(S.time * 9 + i * 1.7) + 1) / 2) : 0;
+    const off = 52 + i * (bw + gap), h = 6 + v * 46, bx = side < 0 ? cx0 - off - bw : cx0 + off;
+    g.fillStyle = '#2bb3f0'; rr(bx, cy0 - h / 2, bw, h, 4);
+  }
+  g.save(); g.translate(cx0, cy0); g.rotate(on && !RM.matches ? S.time * 4 : 0);
+  g.fillStyle = '#1c1c28'; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1.5;
+  for (const r of [30, 25, 20]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 28, -.9, -.3); g.stroke();
+  g.fillStyle = '#ffb020'; g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 2.5, 0, 7); g.fill();
+  g.restore();
+}
+function allTime(n) { return Object.entries(REC.p).filter(([, r]) => r.sc > 0).sort((a, b) => b[1].sc - a[1].sc).slice(0, n).map(([, r]) => r); }
+function lobbyBoard() {
+  const {x, y, w} = B;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#141a33';
+  const TT = fit(cfg.title || 'Canlı bilgi yarışması', w - 60, 1, 44, 28); lines(TT, x + w / 2, y + 54, 44);
+  const rows = [[COL[0], 'A', 'Cevap için yoruma A, B, C ya da D yaz'],
+    cfg.teams ? [TEAM[1].c, '⚑', 'Takımını seç: kırmızı ya da mavi yaz'] : [COL[2], '+', 'Herhangi bir yorumla oyuna katıl'],
+    ['#d97706', '★', 'Hediyeler takıma puan, güç ve taht getirir'],
+    ['#ec5bb8', '♥', `Beğen: bonus açılır · takip et: +${cfg.followPts} puan`]];
+  rows.forEach(([c, s, t], i) => {
+    const Y = y + 110 + i * 46;
+    g.fillStyle = c; g.beginPath(); g.arc(x + 56, Y, 18, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = `800 19px ${F}`; g.textAlign = 'center'; g.fillText(s, x + 56, Y + 1);
+    g.fillStyle = '#2a3157'; g.textAlign = 'left'; const T = fit(t, w - 110, 1, 23, 16, 700); lines(T, x + 86, Y + 1, 24);
+  });
+  const best = allTime(3);
+  g.textAlign = 'center';
+  if (best.length) {
+    g.fillStyle = '#8b5cf6'; g.font = `800 19px ${F}`; g.fillText('Tüm zamanların en iyileri', x + w / 2, y + 300);
+    g.fillStyle = '#141a33'; const T = fit(best.map((r, i) => `${i + 1}. ${r.n} ${fmt(r.sc)}`).join('   '), w - 60, 1, 22, 15); lines(T, x + w / 2, y + 330, 22);
+  } else { g.fillStyle = '#1a36b8'; g.font = `800 30px ${F}`; g.fillText(S.players.size ? `${S.players.size} oyuncu hazır` : 'Oyuncular bekleniyor', x + w / 2, y + 314); }
+  g.fillStyle = '#5b6390'; const T2 = fit(`Dünya: ${TH().n}${cfg.teams && (REC.tw[0] || REC.tw[1]) ? ` · Takım galibiyetleri ${REC.tw[0]} – ${REC.tw[1]}` : ' · Yayıncı başlatınca ilk soru gelir'}`, w - 60, 1, 18, 13, 700); lines(T2, x + w / 2, y + 364, 18);
+}
+function ranked() { return [...S.players.values()].sort((a, b) => (a.out - b.out) || (b.score - a.score)); }
+function rankBoard() {
+  const {x, y, w} = B, top = ranked().slice(0, 5), max = Math.max(1, ...top.map(p => p.score)), nk = S.qn < cfg.matchLen ? roundKind(S.qn + 1) : 'normal';
+  g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#141a33'; g.font = `800 32px ${F}`; g.fillText('Sıralama', x + 30, y + 44);
+  g.textAlign = 'right'; g.fillStyle = KIND[nk] ? KIND[nk][2] : '#5b6390'; g.font = `800 18px ${F}`;
+  g.fillText(`${KIND[nk] ? 'Sırada: ' + KIND[nk][3] + ' · ' : `Maç ${S.match} · ${S.qn}/${cfg.matchLen} · `}` + (cfg.auto ? `${Math.max(1, Math.ceil(S.t))} sn` : 'yayıncı başlatır'), x + w - 30, y + 46);
+  if (!top.length) { g.textAlign = 'center'; g.fillStyle = '#5b6390'; g.font = `700 24px ${F}`; g.fillText('Henüz oyuncu yok', x + w / 2, y + 200); return; }
+  top.forEach((p, i) => {
+    const Y = y + 104 + i * 56, bx = x + 290, bw = w - 290 - 120;
+    g.fillStyle = i ? '#e6e9f7' : '#ffc233'; g.beginPath(); g.arc(x + 50, Y, 20, 0, 7); g.fill();
+    g.fillStyle = '#141a33'; g.textAlign = 'center'; g.font = `800 20px ${F}`; g.fillText(i + 1, x + 50, Y + 1);
+    g.textAlign = 'left'; g.font = `800 22px ${F}`; g.fillStyle = p.out ? '#9aa1c0' : cfg.teams ? TEAM[p.team].d : '#141a33'; g.fillText(p.name, x + 82, Y + 1);
+    g.font = `700 15px ${F}`; g.fillStyle = '#8b5cf6'; g.fillText(`Sv ${p.lv}`, x + 232, Y + 2);
+    g.fillStyle = '#eef0f8'; rr(bx, Y - 9, bw, 18, 9);
+    g.fillStyle = cfg.teams ? TEAM[p.team].c : COL[i % 4]; rr(bx, Y - 9, Math.max(18, bw * Math.max(0, p.score) / max), 18, 9);
+    g.textAlign = 'right'; g.fillStyle = '#141a33'; g.font = `800 22px ${F}`; g.fillText(fmt(p.score), x + w - 30, Y + 1);
+  });
+}
+function matchBoard() {
+  const {x, y, w} = B, r = S.res || {};
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#5b6390'; g.font = `800 24px ${F}`; g.fillText(`Maç ${S.match} bitti`, x + w / 2, y + 40);
+  let head = 'Maçın yıldızı', col = '#e11d48';
+  if (cfg.teams) { if (r.team >= 0) { head = `${TEAM[r.team].n} takım kazandı!`; col = TEAM[r.team].c; } else head = 'Berabere!'; }
+  g.fillStyle = col; const T = fit(head, w - 60, 1, 50, 30); lines(T, x + w / 2, y + 100, 50);
+  if (cfg.teams) { g.fillStyle = '#141a33'; g.font = `800 24px ${F}`; g.fillText(`${fmt(S.team[0])}  –  ${fmt(S.team[1])}`, x + w / 2, y + 148); }
+  g.fillStyle = '#141a33';
+  const T2 = fit(r.mvp ? `Maçın yıldızı: ${r.mvp.name} · ${fmt(r.mvp.score)} puan` : 'Bu maçta puan alan olmadı', w - 60, 1, 26, 16); lines(T2, x + w / 2, y + 202, 26);
+  if (r.sup) { g.fillStyle = '#c026d3'; const T3 = fit(`En büyük destek: ${r.sup.name} · ${fmt(r.sup.c)} jeton`, w - 60, 1, 24, 15); lines(T3, x + w / 2, y + 246, 24); }
+  if (cfg.teams) { g.fillStyle = '#5b6390'; g.font = `700 19px ${F}`; g.fillText(`Takım galibiyetleri: Kırmızı ${REC.tw[0] || 0} – ${REC.tw[1] || 0} Mavi`, x + w / 2, y + 292); }
+  g.fillStyle = '#1a36b8'; g.font = `800 21px ${F}`;
+  g.fillText(!cfg.auto ? 'Yeni maçı yayıncı başlatır' : cfg.vote ? `${Math.max(1, Math.ceil(S.t))} sn sonra sonraki konuyu sen seçiyorsun` : `Yeni maç ${Math.max(1, Math.ceil(S.t))} sn sonra`, x + w / 2, y + 344);
+}
+function drawHint() {
+  const y = 508;
+  g.textBaseline = 'middle';
+  if (S.phase === 'question' && S.q) {
+    const act = S.q.opts.map((_, i) => i).filter(i => !S.removed.has(i)), lbl = S.q.vote ? 'Oy vermek için yaz' : 'Cevap için yorum yaz';
+    g.font = `800 22px ${F}`; const lw = g.measureText(lbl).width, w = lw + 34 + act.length * 46;
+    let X = W / 2 - w / 2;
+    g.fillStyle = '#fff'; rr(X, y, w, 44, 22);
+    g.fillStyle = '#141a33'; g.textAlign = 'left'; g.fillText(lbl, X + 18, y + 23);
+    X += lw + 28;
+    for (const i of act) { g.fillStyle = COL[i]; g.beginPath(); g.arc(X + 20, y + 22, 17, 0, 7); g.fill(); g.fillStyle = TXT[i]; g.textAlign = 'center'; g.fillText(LET[i], X + 20, y + 23); X += 46; }
+    return;
+  }
+  let t, c = '#1a36b8', b = 'rgba(255,255,255,.95)';
+  if (S.phase === 'reveal' && S.q) { t = S.q.vote ? `Sonraki konu: ${S.q.opts[S.q.c]}` : `Doğru cevap: ${LET[S.q.c]}`; c = '#fff'; b = S.q.vote ? '#0ea5e9' : '#16a34a'; }
+  else {
+    const cta = ['Katılmak için yoruma bir şey yaz', cfg.teams && 'Takımını seç: kırmızı ya da mavi yaz', 'Ekrana dokun, beğeni çubuğunu doldur',
+      cfg.followPts && `Takip et: +${cfg.followPts} puan`, 'Yayının en büyük destekçisi tahta oturur', cfg.teams ? 'Hediyeler takımına puan ve güç verir' : 'Hediyeler oyunda güç verir'].filter(Boolean);
+    t = cta[Math.floor(S.time / 4) % cta.length];
+  }
+  const T = fit(t, 600, 1, 22, 15); const w = Math.min(640, g.measureText(T.L[0]).width + 40);
+  g.fillStyle = b; rr(W / 2 - w / 2, y, w, 44, 22); g.fillStyle = c; g.textAlign = 'center'; g.fillText(T.L[0], W / 2, y + 23);
+}
+function drawDimBadge() {
+  const th = TH(), t = `${th.n}`, x = 28, y = 566;
+  g.font = `800 16px ${F}`; const w = g.measureText(t).width + 54;
+  g.fillStyle = 'rgba(6,14,70,.45)'; rr(x, y, w, 32, 16);
+  const gr = g.createLinearGradient(x + 6, y + 6, x + 26, y + 26); gr.addColorStop(0, th.sky[0]); gr.addColorStop(1, th.sky[1]);
+  g.fillStyle = gr; g.beginPath(); g.arc(x + 18, y + 16, 10, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, x + 36, y + 17);
+  g.font = `700 12px ${F}`; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(`Boyut ${S.dim + 1} / ${THEMES.length}`, x + 4, y + 44);
+}
+function drawThrone() {
+  const th = S.throne;
+  if (!th) return;
+  const x = 640, y = 640;
+  g.fillStyle = 'rgba(255,210,63,.3)'; ell(x, y + 6, 54, 12); g.fill();
+  g.fillStyle = '#b45309'; rr(x - 36, y - 96, 72, 86, 16); g.fillStyle = '#ffd23f'; rr(x - 30, y - 90, 60, 76, 12);
+  for (const dx of [-24, 0, 24]) { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x + dx, y - 98, 6, 0, 7); g.fill(); }
+  g.fillStyle = cfg.teams ? TEAM[th.team].c : '#f97316'; rr(x - 12, y - 52, 24, 28, 9);
+  g.fillStyle = th.skin; g.beginPath(); g.arc(x, y - 64, 14, 0, 7); g.fill();
+  g.fillStyle = th.hair; g.beginPath(); g.arc(x, y - 66, 14.6, Math.PI, 0); g.fill();
+  g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(x - 5, y - 62, 2, 0, 7); g.fill(); g.beginPath(); g.arc(x + 5, y - 62, 2, 0, 7); g.fill();
+  crownIcon(x, y - 86 - S.beat * 3);
+  g.fillStyle = '#b91c1c'; rr(x - 40, y - 26, 80, 18, 8); g.fillStyle = '#b45309'; rr(x - 36, y - 10, 10, 14, 3); rr(x + 26, y - 10, 10, 14, 3);
+  g.font = `800 15px ${F}`; const w = Math.max(96, g.measureText(th.name).width + 22), cx0 = Math.min(x, 712 - w / 2);
+  g.fillStyle = '#fff'; rr(cx0 - w / 2, y + 10, w, 40, 10);
+  g.fillStyle = '#b45309'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(th.name, cx0, y + 22);
+  g.fillStyle = '#5b6390'; g.font = `700 12px ${F}`; g.fillText(`Taht · ${fmt(th.c)} jeton`, cx0, y + 40);
+}
+function drawStage() {
+  const {x, y, rx, ry, th} = ST, T = TH();
+  g.fillStyle = 'rgba(4,10,60,.35)'; ell(x, y + th + 22, rx * 1.02, ry * .92); g.fill();
+  const sg = g.createLinearGradient(0, y, 0, y + th + ry); sg.addColorStop(0, T.side[0]); sg.addColorStop(1, T.side[1]);
+  g.fillStyle = sg; ell(x, y + th, rx, ry); g.fill(); g.fillRect(x - rx, y, rx * 2, th);
+  const tg = g.createRadialGradient(x, y - 60, 30, x, y, rx); tg.addColorStop(0, T.top[0]); tg.addColorStop(1, T.top[1]);
+  g.fillStyle = tg; ell(x, y, rx, ry); g.fill();
+  g.globalAlpha = .55 + .45 * S.beat; g.strokeStyle = T.beam; g.lineWidth = 3 + 3 * S.beat; ell(x, y, rx - 3, ry - 3); g.stroke(); g.globalAlpha = 1;
+  g.setLineDash([10, 9]); g.strokeStyle = T.dash; g.lineWidth = 3; ell(x + NEU.x, y + NEU.y, NEU.rx, NEU.ry); g.stroke(); g.setLineDash([]);
+}
+function drawPads() {
+  const q = S.q, n = q.opts.length, L = LAY[n], rv = S.phase === 'reveal';
+  for (let i = 0; i < n; i++) {
+    const [px, py] = L.p[i], [rx, ry] = L.r, X = ST.x + px, Y = ST.y + py, rem = S.removed.has(i);
+    if (rv && i !== q.c && !rem && !q.vote) {
+      const f = Math.min(1, (5 - S.t) / .35);
+      g.fillStyle = DK[i]; ell(X, Y, rx, ry); g.fill();
+      g.fillStyle = '#0a1036'; ell(X, Y + 3, rx * (.15 + .78 * f), ry * (.15 + .78 * f)); g.fill();
+      continue;
+    }
+    g.fillStyle = rem ? '#9aa3bf' : DK[i]; ell(X, Y + 7, rx, ry); g.fill();
+    g.fillStyle = rem ? '#c7ccdc' : COL[i]; ell(X, Y, rx, ry); g.fill();
+    g.save(); g.translate(X, Y); g.scale(1, .6); g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `800 ${Math.round(ry * 1.9)}px ${F}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rem ? '×' : LET[i], 0, 6); g.restore();
+    if (rv && i === q.c) {
+      const pl = RM.matches ? .5 : (Math.sin(S.time * 7) + 1) / 2;
+      g.strokeStyle = '#fff'; g.lineWidth = 5; ell(X, Y, rx + 8 + pl * 8, ry + 5 + pl * 5); g.stroke();
+    }
+    if (q.vote && !rem) { g.fillStyle = '#fff'; g.font = `800 15px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const T = fit(q.opts[i], rx * 1.6, 1, 16, 11); outlined(T.L[0], X, Y + ry - 14, '#fff', DK[i]); }
+  }
+}
+function badge(x, y, col, t) { g.fillStyle = col; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 13px ${F}`; g.textAlign = 'center'; g.fillText(t, x, y + 1); }
+function shieldIcon(x, y) {
+  g.fillStyle = '#3b6cf6'; g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x + 10, y - 8); g.quadraticCurveTo(x + 10, y + 6, x, y + 12); g.quadraticCurveTo(x - 10, y + 6, x - 10, y - 8); g.closePath(); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+}
+function gemIcon(x, y, col = '#22d3ee') {
+  g.fillStyle = col; g.beginPath(); g.moveTo(x - 10, y - 4); g.lineTo(x - 5, y - 10); g.lineTo(x + 5, y - 10); g.lineTo(x + 10, y - 4); g.lineTo(x, y + 11); g.closePath(); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - 4, y - 8, 4, 4);
+}
+function flameIcon(x, y, n) {
+  g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(x, y - 13); g.quadraticCurveTo(x + 11, y - 2, x + 7, y + 8); g.quadraticCurveTo(x, y + 13, x - 7, y + 8); g.quadraticCurveTo(x - 10, y - 2, x, y - 13); g.fill();
+  g.fillStyle = '#fff'; g.font = `800 12px ${F}`; g.textAlign = 'center'; g.fillText(n, x, y + 3);
+}
+function crownIcon(x, y) {
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x - 16, y + 8); g.lineTo(x - 16, y - 6); g.lineTo(x - 8, y + 1); g.lineTo(x, y - 11); g.lineTo(x + 8, y + 1); g.lineTo(x + 16, y - 6); g.lineTo(x + 16, y + 8); g.closePath(); g.fill();
+  g.strokeStyle = '#b7791f'; g.lineWidth = 2; g.stroke();
+}
+function heartIcon(x, y, s, col) {
+  g.fillStyle = col; g.beginPath(); g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.4, y - s * .1, x - s * .7, y - s * 1.1, x, y - s * .35); g.bezierCurveTo(x + s * .7, y - s * 1.1, x + s * 1.4, y - s * .1, x, y + s * .9); g.fill();
+}
+function drawP(p) {
+  if (p.fall >= 1) return;
+  let s = Math.min(1, p.pop / .25); s = s < 1 ? 1 + 2.7 * (s - 1) ** 3 + 1.7 * (s - 1) ** 2 : 1;
+  let a = 1, yo = 0;
+  if (p.fall >= 0) { s *= 1 - p.fall * .85; a = 1 - p.fall; yo = p.fall * 26; }
+  if (p.jump > 0 && !RM.matches) yo -= Math.abs(Math.sin(p.jump * 9)) * 16;
+  const moving = Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > 2, ice = frozen(p);
+  const bob = RM.matches || ice ? 0 : moving ? Math.abs(Math.sin(p.ph * 12)) * 3 : S.beat * 3;
+  const lg = moving && !RM.matches && !ice ? Math.sin(p.ph * 12) * 3 : 0, shirt = cfg.teams ? TEAM[p.team].c : p.shirt;
+  const r = recP(p.id), tier = tierOf(r.c);
+  g.save(); g.globalAlpha = a; g.translate(p.x, p.y + yo); g.scale(s, s);
+  if (p.fall < 0) {
+    if (tier) { g.strokeStyle = tier[2]; g.lineWidth = 3; ell(0, 0, 20, 7); g.stroke(); }
+    if (p.glow > 0) { g.globalAlpha = Math.min(1, p.glow) * a; g.strokeStyle = '#ffd23f'; g.lineWidth = 4; ell(0, 0, 24, 9); g.stroke(); g.globalAlpha = a; }
+    g.fillStyle = 'rgba(10,20,80,.22)'; ell(0, 0, 15, 5); g.fill();
+  }
+  g.fillStyle = p.pants; rr(-9, -15 + lg, 7, 15, 3); rr(2, -15 - lg, 7, 15, 3);
+  g.fillStyle = shirt; rr(-12, -38 - bob, 24, 26, 9);
+  if (shirt === '#ffffff') { g.strokeStyle = '#c9d1ea'; g.lineWidth = 1.5; g.stroke(); }
+  g.fillStyle = p.skin; g.beginPath(); g.arc(-14, -22 - bob, 4.5, 0, 7); g.fill(); g.beginPath(); g.arc(14, -22 - bob, 4.5, 0, 7); g.fill();
+  g.beginPath(); g.arc(0, -52 - bob, 15, 0, 7); g.fill();
+  g.fillStyle = p.hair; g.beginPath(); g.arc(0, -54 - bob, 15.6, Math.PI, 0); g.fill();
+  if (p.style === 1) { g.beginPath(); g.arc(0, -71 - bob, 6.5, 0, 7); g.fill(); }
+  if (p.style === 2) { g.beginPath(); g.arc(-15, -50 - bob, 5.5, 0, 7); g.fill(); g.beginPath(); g.arc(15, -50 - bob, 5.5, 0, 7); g.fill(); }
+  g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(-5, -49 - bob, 2.3, 0, 7); g.fill(); g.beginPath(); g.arc(5, -49 - bob, 2.3, 0, 7); g.fill();
+  if (ice) { g.fillStyle = 'rgba(186,230,253,.6)'; rr(-21, -76, 42, 80, 8); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-15, -70, 4, 30); }
+  g.font = `700 15px ${F}`; const nw = g.measureText(p.name).width, w = nw + 38, ny = -98 - bob, crown = S.crown === p.id;
+  g.fillStyle = crown ? '#ffd23f' : '#ffe9a0'; rr(-w / 2, ny, w, 22, 6);
+  g.strokeStyle = cfg.teams ? TEAM[p.team].c : '#d9a400'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = tier ? tier[3] : '#8b5cf6'; g.beginPath(); g.arc(-w / 2 + 12, ny + 11, 9, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.font = `800 ${p.lv > 9 ? 10 : 12}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.lv, -w / 2 + 12, ny + 12);
+  g.fillStyle = '#3a2a00'; g.font = `700 15px ${F}`; g.textAlign = 'left'; g.fillText(p.name, -w / 2 + 26, ny + 12);
+  if (crown) crownIcon(0, ny - 12);
+  let ix = w / 2 + 13;
+  if (S.throne && S.throne.id === p.id) { gemIcon(ix, ny + 11, '#ffd23f'); ix += 24; }
+  else if (tier && tier[1] === 'Elmas') { gemIcon(ix, ny + 11); ix += 24; }
+  if (p.streak >= 3) { flameIcon(ix, ny + 11, p.streak); ix += 22; }
+  if (p.joker) { badge(ix, ny + 11, '#ff8a1f', '2x'); ix += 25; }
+  if (p.shield) shieldIcon(ix, ny + 11);
+  if (p.heart > 0 && !RM.matches) { g.globalAlpha = Math.min(1, p.heart * 1.5) * a; heartIcon(-w / 2 - 12, ny + 4 - (1 - p.heart) * 26, 9, '#ff3d7f'); }
+  g.restore();
+}
+function drawFloaters() {
+  for (const f of S.fl) {
+    const u = 1 - f.t / 1.6;
+    g.globalAlpha = Math.min(1, f.t * 2); g.font = `800 ${f.size}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 6; g.strokeStyle = '#fff'; g.strokeText(f.text, f.x, f.y - u * 50); g.fillStyle = f.col; g.fillText(f.text, f.x, f.y - u * 50);
+  }
+  g.globalAlpha = 1;
+}
+function drawToasts() {
+  S.toasts.slice(0, 2).forEach((t, i) => {
+    const y = 1058 + i * 44, a = Math.min(1, t.t * 3, (4 - t.t) * 5);
+    g.globalAlpha = Math.max(0, a);
+    const T = fit(t.text, 600, 1, 20, 14), w = Math.min(664, g.measureText(T.L[0]).width + 40);
+    g.fillStyle = t.col; rr(W / 2 - w / 2, y, w, 38, 19);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.L[0], W / 2, y + 20);
+  });
+  g.globalAlpha = 1;
+}
+function drawLikes() {
+  const x = 28, y = 1146, w = cfg.teams ? 420 : 664, h = 28, f = Math.min(1, S.likes / cfg.likeGoal);
+  g.fillStyle = 'rgba(255,255,255,.95)'; rr(x, y, w, h, 14);
+  if (f > 0) { g.fillStyle = '#ff7ab8'; rr(x, y, Math.max(h, w * f), h, 14); }
+  heartIcon(x + 18, y + 14, 9, '#e11d48');
+  const t = S.lbNext ? 'Beğeni bonusu hazır: sıradaki soruda +50' : `Beğeni ${fmt(S.likes)} / ${fmt(cfg.likeGoal)} → doğru bilene +50`;
+  const T = fit(t, w - 50, 1, 16, 12); g.textAlign = 'center'; g.textBaseline = 'middle'; outlined(T.L[0], x + w / 2 + 10, y + h / 2 + 1, '#141a33', 'rgba(255,255,255,.85)');
+  if (cfg.teams) {
+    const X = x + w + 10, ww = 664 - w - 10;
+    g.fillStyle = 'rgba(255,255,255,.95)'; rr(X, y, ww, h, 14);
+    g.fillStyle = '#141a33'; const T2 = fit(`1 jeton = takımına ${cfg.teamRate} puan`, ww - 20, 1, 15, 11); g.fillText(T2.L[0], X + ww / 2, y + h / 2 + 1);
+  }
+}
+function drawLegend() {
+  const items = [['#ff8a1f', '2x', cfg.gJ, '2x puan'], ['#3b6cf6', 'K', cfg.gS, cfg.mode === 'elim' ? 'Kalkan, dönüş' : 'Kalkan'],
+    ['#0284c7', '❄', cfg.gF, cfg.teams ? 'Rakibi dondur' : '+5 saniye'], ['#0f9f91', 'ϟ', cfg.gH, 'Yıldırım: şık sil'],
+    ['#c026d3', '★', cfg.gT, cfg.teams ? 'Meteor: takım 2x' : 'Süper tur'], ['#d97706', '∞', cfg.gL, 'Efsane + boyut']];
+  const gap = 8, w = (664 - gap * 2) / 3;
+  items.forEach(([c, ic, a, b], i) => {
+    const X = 28 + (i % 3) * (w + gap), y = 1182 + (i / 3 | 0) * 46;
+    g.fillStyle = 'rgba(255,255,255,.95)'; rr(X, y, w, 40, 14);
+    g.fillStyle = c; g.beginPath(); g.arc(X + 20, y + 20, 14, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = `800 14px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ic, X + 20, y + 21);
+    g.textAlign = 'left'; g.fillStyle = '#141a33'; const T = fit(`${a}+ jeton · ${b}`, w - 46, 1, 16, 11); g.fillText(T.L[0], X + 40, y + 21);
+  });
+}
+function drawBanner() {
+  const b = S.banners[0];
+  if (!b) return;
+  const age = 3.2 - b.t, a = Math.max(0, Math.min(1, age * 5, b.t * 3)), s = RM.matches ? 1 : .8 + .2 * Math.min(1, age * 6);
+  g.save(); g.globalAlpha = a; g.translate(W / 2, 646); g.scale(s, s);
+  g.fillStyle = 'rgba(6,14,70,.35)'; rr(-336, -54, 680, 124, 26);
+  g.fillStyle = b.col; rr(-340, -62, 680, 124, 26);
+  g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.roundRect(-336, -58, 672, 116, 23); g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const T1 = fit(b.t1, 620, 1, 46, 26); g.fillText(T1.L[0], 0, -16);
+  const T2 = fit(b.t2, 620, 1, 23, 13, 700); g.fillText(T2.L[0], 0, 30);
+  g.restore();
+}
+function drawFx() {
+  for (const f of S.fx) {
+    const u = Math.min(1, f.t / f.d);
+    if (f.k === 'bolt') {
+      if (!f.pts) { f.pts = []; for (let i = 0; i <= 9; i++) f.pts.push([f.x + (i && i < 9 ? (Math.random() - .5) * 80 : 0), f.y * i / 9]); }
+      g.globalAlpha = (1 - u) * .3; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.globalAlpha = 1 - u; g.lineJoin = 'round';
+      for (const [wd, col] of [[12, 'rgba(255,255,255,.9)'], [5, '#ffe066']]) { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); f.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+    }
+    if (f.k === 'meteor') {
+      const sx = f.team ? 0 : W, sy = 700, ex = f.team ? 600 : 120, ey = 34, e = u * u, x = sx + (ex - sx) * e, y = sy + (ey - sy) * e - Math.sin(u * Math.PI) * 120;
+      const px = sx + (ex - sx) * Math.max(0, e - .12), py = sy + (ey - sy) * Math.max(0, e - .12);
+      g.globalAlpha = 1; const lg = g.createLinearGradient(px, py, x, y); lg.addColorStop(0, 'rgba(255,210,63,0)'); lg.addColorStop(1, '#ffd23f');
+      g.strokeStyle = lg; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+      g.fillStyle = '#fff7cc'; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill();
+    }
+    if (f.k === 'warp') {
+      const fl = Math.max(0, 1 - Math.abs(u - .5) * 4);
+      g.strokeStyle = '#fff'; g.lineWidth = 3;
+      for (let i = 0; i < 64; i++) {
+        const ang = i * 2.399, r0 = 40 + ((i * 37) % 200) * u * 2, r1 = r0 + 60 + u * 420;
+        g.globalAlpha = (1 - Math.abs(u - .5) * 2) * .8; g.beginPath(); g.moveTo(360 + Math.cos(ang) * r0, 640 + Math.sin(ang) * r0); g.lineTo(360 + Math.cos(ang) * r1, 640 + Math.sin(ang) * r1); g.stroke();
+      }
+      g.globalAlpha = fl; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    }
+    if (f.k === 'legend') {
+      const a = Math.min(1, f.t * 3, (f.d - f.t) * 2);
+      g.globalAlpha = a * .7; g.fillStyle = '#05061a'; g.fillRect(0, 0, W, H);
+      g.save(); g.translate(360, 620); g.rotate(RM.matches ? 0 : S.time * .5); g.fillStyle = '#ffd23f';
+      for (let i = 0; i < 14; i++) { g.globalAlpha = a * .22; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 900, i * Math.PI / 7, i * Math.PI / 7 + .12); g.fill(); }
+      g.restore();
+      g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#ffd23f'; g.font = `800 40px ${F}`; g.fillText('Efsane hediye!', 360, 520);
+      g.fillStyle = '#fff'; const T = fit(f.name, 660, 1, 84, 40); g.fillText(T.L[0], 360, 610 + Math.sin(S.time * 6) * (RM.matches ? 0 : 4));
+      const T2 = fit(f.sub, 640, 2, 24, 15, 700); lines(T2, 360, 690, 28);
+      crownIcon(360, 455);
+    }
+  }
+  g.globalAlpha = 1; g.lineCap = 'butt';
+}
+function drawParts() {
+  for (const c of S.parts) { g.save(); g.globalAlpha = Math.min(1, c.t); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-6, -3, 12, 7); g.restore(); }
+}
+function draw() {
+  if (!bg || bgDim !== S.dim) makeBG();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0);
+  g.setTransform(k, 0, 0, k, 0, 0);
+  drawAmb(); drawSpots();
+  drawTop(); drawGoal();
+  boardFrame();
+  if (S.phase === 'lobby') lobbyBoard(); else if (S.phase === 'board') rankBoard(); else if (S.phase === 'match') matchBoard(); else if (S.q) qBoard();
+  drawHint(); drawDimBadge(); drawThrone();
+  drawStage();
+  if (S.q && /question|reveal|board/.test(S.phase)) drawPads();
+  const ps = [...S.players.values()].filter(p => p.fall < 1).sort((a, b) => a.y - b.y);
+  for (const p of ps) drawP(p);
+  drawFloaters(); drawToasts(); drawLikes(); drawLegend(); drawBanner(); drawFx(); drawParts();
+}
+function resize() {
+  const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.max(1, Math.round(r.width * d));
+  if (w > 1 && cv.width !== w) { cv.width = w; cv.height = Math.round(w * H / W); k = cv.width / W; bg = null; }
+}
+const ro = new ResizeObserver(resize); ro.observe(cv);
+let lastT = performance.now();
+function frame(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; update(dt); draw(); requestAnimationFrame(frame); }
+
+/* ---------- panel ---------- */
+function setStatus(state, text) { $('st').dataset.s = state; $('stText').textContent = text; }
+function sync() {
+  $('bPlay').textContent = S.phase === 'lobby' ? 'Başlat' : S.phase === 'match' ? 'Yeni maç' : S.paused ? 'Devam et' : 'Duraklat';
+  syncLB();
+}
+function list(ol, rows, empty) {
+  if (!rows.length) { const li = document.createElement('li'); li.textContent = empty; ol.replaceChildren(li); return; }
+  ol.replaceChildren(...rows.map(([a, b]) => { const li = document.createElement('li'), s = document.createElement('span'), v = document.createElement('b'); s.textContent = a; v.textContent = b; li.append(s, v); return li; }));
+}
+function titles() {
+  let cb = 0; S.crown = null;
+  for (const p of S.players.values()) { const sc = recP(p.id).sc; if (sc > cb) { cb = sc; S.crown = p.id; } }
+}
+function syncLB() {
+  titles();
+  list($('lb'), ranked().slice(0, 10).map(p => [`${p.name} · Sv ${p.lv}${cfg.teams ? ' · ' + TEAM[p.team].n : ''}${p.out ? ' (elendi)' : ''}${p.bot ? ' · bot' : ''}`, fmt(p.score)]), 'Henüz oyuncu yok');
+  list($('sup'), [...S.players.values()].filter(p => p.coins > 0).sort((a, b) => b.coins - a.coins).slice(0, 5).map(p => { const t = tierOf(recP(p.id).c); return [`${p.name}${t ? ' · ' + t[1] : ''}${S.throne && S.throne.id === p.id ? ' · taht' : ''}${p.bot ? ' · bot' : ''}`, fmt(p.coins) + ' jeton']; }), 'Henüz hediye gelmedi');
+}
+function syncRec() {
+  list($('all'), allTime(10).map(r => { const t = tierOf(r.c); return [`${r.n} · Sv ${lvl(r.xp)}${t ? ' · ' + t[1] : ''} · ${r.days || 1} gün · ${r.w} yıldızlık`, fmt(r.sc)]; }), 'Gerçek izleyiciler oynadıkça burada birikir');
+  $('tw').textContent = `Takım galibiyetleri: Kırmızı ${REC.tw[0] || 0} – ${REC.tw[1] || 0} Mavi · Açılan dünya: ${THEMES[REC.dim | 0].n}`;
+  $('recInfo').textContent = (LOCAL ? 'Kayıtlar bilgisayarındaki kayit.json dosyasında tutulur' : 'Bu önizlemede kayıtlar yalnızca bu tarayıcıda tutulur') + '. Botlar ve deneme izleyicisi sayılmaz.';
+}
+function parseQ(txt) {
+  const out = []; let bad = 0, cat = null;
+  for (const raw of String(txt).split('\n')) {
+    const line = raw.trim(); if (!line) continue;
+    if (line.startsWith('##')) { cat = line.replace(/^#+\s*/, '') || null; continue; }
+    if (line.startsWith('#')) continue;
+    let audio = null;
+    const parts = line.split('|').map(s => s.trim()).filter(Boolean).filter(s => {
+      const m = s.match(/^ses\s*=\s*(.+?)(?:@(\d+(?:[.,]\d+)?))?$/i);
+      if (m) audio = {file: m[1].trim(), at: m[2] ? parseFloat(m[2].replace(',', '.')) : 0};
+      return !m;
+    });
+    const opts = parts.slice(1), stars = opts.filter(o => o.startsWith('*')).length;
+    if (parts.length < 3 || opts.length > 4 || stars !== 1) { bad++; continue; }
+    out.push({q: parts[0], opts: opts.map(o => o.replace(/^\*\s*/, '')), c: opts.findIndex(o => o.startsWith('*')), audio, cat});
+  }
+  return {out, bad};
+}
+function applyQ() {
+  const txt = $('qs').value, {out, bad} = parseQ(txt), cats = new Set(out.map(q => q.cat).filter(Boolean));
+  Q = out;
+  $('qInfo').textContent = `${out.length} soru, ${cats.size} konu hazır` + (bad ? `, ${bad} satır hatalı (atlandı)` : '');
+  try { localStorage.setItem('quiz-questions-3', txt); } catch { /* depolama kapalı */ }
+  S.used.clear(); buildOrder();
+  clipStatus();
+}
+const num = (id, d, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+$(id).value) || d));
+function readCfg() {
+  const bgm0 = cfg.bgm;
+  Object.assign(cfg, {title: $('ttl').value.trim(), dur: num('dur', 20, 5, 120), matchLen: num('mlen', 10, 3, 100), mode: $('mode').value,
+    teams: $('teams').checked, rounds: $('rounds').checked, vote: $('vote').checked, auto: $('auto').checked, shuf: $('shuf').checked, bots: $('bots').checked,
+    autoDim: $('autoDim').checked, dimEvery: Math.min(20, Math.max(0, Math.round(+$('dimEvery').value) || 0)), comeback: $('comeback').checked,
+    sfx: $('sfx').checked, bgm: $('bgm').checked, bgmVol: +$('bgmVol').value, vol: +$('vol').value, tts: $('tts').checked, ttsThanks: $('ttsT').checked,
+    gJ: num('gJ', 1, 1, 1e5), gS: num('gS', 10, 1, 1e5), gF: num('gF', 30, 1, 1e5), gH: num('gH', 50, 1, 1e5), gT: num('gT', 100, 1, 1e6), gL: num('gL', 500, 1, 1e7),
+    teamRate: num('rate', 10, 0, 1e4), goal: num('goal', 300, 1, 1e7), goalReward: $('goalR').value.trim(), likeGoal: num('likeG', 500, 10, 1e8), followPts: num('folP', 100, 0, 1e5)});
+  if (au) au.volume = cfg.vol / 100;
+  if (cfg.bgm && !bgm0) audioInit();
+  if (!cfg.bgm) bgmStop();
+}
+function writeCfg() {
+  const v = {ttl: cfg.title, dur: cfg.dur, mlen: cfg.matchLen, mode: cfg.mode, dimEvery: cfg.dimEvery, bgmVol: cfg.bgmVol, vol: cfg.vol, gJ: cfg.gJ, gS: cfg.gS, gF: cfg.gF, gH: cfg.gH, gT: cfg.gT, gL: cfg.gL,
+    rate: cfg.teamRate, goal: cfg.goal, goalR: cfg.goalReward, likeG: cfg.likeGoal, folP: cfg.followPts};
+  for (const [id, x] of Object.entries(v)) $(id).value = x;
+  const c = {teams: cfg.teams, rounds: cfg.rounds, vote: cfg.vote, auto: cfg.auto, shuf: cfg.shuf, bots: cfg.bots, autoDim: cfg.autoDim, comeback: cfg.comeback, sfx: cfg.sfx, bgm: cfg.bgm, tts: cfg.tts, ttsT: cfg.ttsThanks};
+  for (const [id, x] of Object.entries(c)) $(id).checked = x;
+}
+function addBots(n) {
+  for (let i = 0; i < n; i++) {
+    botN++; const nm = BOTN[(botN - 1) % BOTN.length] + (botN > BOTN.length ? Math.ceil(botN / BOTN.length) : '');
+    const u = {id: 'bot:' + botN, name: nm, bot: true}, r = Math.random(), p = join(u);
+    if (r < .5) p.team = r < .25 ? 0 : 1;
+    if (S.phase === 'question' && !p.out) { p.bAt = S.q.dur - S.t + .5 + Math.random() * Math.max(.5, S.t - 2); p.bPick = Math.random() < .6 && !S.q.vote ? S.q.c : Math.random() * S.q.opts.length | 0; }
+  }
+  sync();
+}
+function stream(on = !document.body.classList.contains('stream')) {
+  document.body.classList.toggle('stream', on);
+  try { history.replaceState(null, '', on ? '#yayin' : location.pathname + location.search); } catch { location.hash = on ? 'yayin' : ''; }
+  requestAnimationFrame(resize);
+}
+function simUser() { const n = $('sName').value.trim() || 'deneme_izleyici'; return {id: 'sim:' + n, name: n}; }
+function wsOpen() {
+  if (!LOCAL) return;
+  try { ws = new WebSocket(`ws://${location.host}`); } catch { ws = null; return; }
+  ws.onopen = () => { $('connHint').textContent = 'Sunucu çalışıyor. Canlı yayını açtıktan sonra kullanıcı adını yazıp bağlan.'; };
+  ws.onmessage = e => { try { onEvent(JSON.parse(e.data)); } catch { /* bozuk mesaj */ } };
+  ws.onclose = () => { ws = null; setStatus('off', 'Sunucu kapalı, yeniden deneniyor'); setTimeout(wsOpen, 3000); };
+}
+
+$('dim').replaceChildren(...THEMES.map((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${i + 1}. ${t.n}`; return o; }));
+$('dim').addEventListener('change', () => { audioInit(); dimJump(+$('dim').value); });
+$('bPlay').onclick = play;
+$('bReveal').onclick = revealNow;
+$('bNext').onclick = next;
+$('bReset').onclick = () => resetGame(false);
+$('bStream').onclick = () => stream(true);
+$('exit').onclick = () => stream(false);
+$('bBots').onclick = () => { audioInit(); addBots(10); };
+$('bClear').onclick = () => { S.players.clear(); TMP.clear(); botN = 0; S.throne = null; sync(); };
+$('bQs').onclick = applyQ;
+$('bPreset').onclick = () => { $('qs').value = SETS[$('preset').value]; applyQ(); };
+$('bReplay').onclick = replayClip;
+$('clips').addEventListener('change', e => {
+  for (const f of e.target.files) { const key = f.name.toLowerCase(); if (clips.has(key)) URL.revokeObjectURL(clips.get(key)); clips.set(key, URL.createObjectURL(f)); }
+  clipStatus();
+});
+for (const el of document.querySelectorAll('.panel input:not([type=file]):not(#uname):not(#sName):not(#sText), .panel select:not(#preset):not(#dim)')) {
+  el.addEventListener('change', () => { readCfg(); sync(); });
+  if (el.type === 'range' || el.type === 'text') el.addEventListener('input', readCfg);
+}
+$('fSim').addEventListener('submit', e => { e.preventDefault(); audioInit(); onEvent({type: 'chat', user: simUser(), text: $('sText').value}); $('sText').value = ''; $('sText').focus(); });
+for (const b of document.querySelectorAll('[data-g]')) b.onclick = () => { audioInit(); const c = +b.dataset.g; onEvent({type: 'gift', user: simUser(), gift: {name: c === 1 ? 'Gül' : c + ' jetonluk hediye', diamonds: c, count: 1}}); };
+$('bLike').onclick = () => { audioInit(); onEvent({type: 'like', user: simUser(), count: 25}); };
+$('bFollow').onclick = () => { audioInit(); onEvent({type: 'follow', user: simUser()}); };
+$('bShare').onclick = () => { audioInit(); onEvent({type: 'share', user: simUser()}); };
+$('bExport').onclick = () => {
+  navigator.clipboard.writeText(JSON.stringify(REC)).then(() => { $('bExport').textContent = 'Kopyalandı'; setTimeout(() => { $('bExport').textContent = 'Kayıtları kopyala'; }, 2000); }, () => { $('bExport').textContent = 'Kopyalanamadı'; });
+};
+let resetArm = 0;
+$('bRecReset').onclick = () => {
+  if (Date.now() - resetArm > 4000) { resetArm = Date.now(); $('bRecReset').textContent = 'Emin misin? Tekrar bas'; setTimeout(() => { $('bRecReset').textContent = 'Kayıtları sıfırla'; }, 4000); return; }
+  REC.p = {}; REC.tw = [0, 0]; REC.dim = 0; recDirty = true; recSave(); for (const p of S.players.values()) p.lv = lvl(recP(p.id).xp); syncRec(); $('bRecReset').textContent = 'Kayıtları sıfırla'; resetArm = 0;
+};
+$('fConn').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = $('uname').value.trim();
+  if (ws && ws.readyState === 1 && u) ws.send(JSON.stringify({type: 'connect', username: u}));
+  else if (!ws) $('connHint').textContent = 'Bağlantı yalnızca oyun bilgisayarında npm start ile açılıp http://localhost:3000 adresinden kullanıldığında çalışır. Burada botlarla deneyebilirsin.';
+});
+cv.addEventListener('pointerdown', e => {
+  audioInit();
+  if (S.phase !== 'question' || !S.q) return;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H, L = LAY[S.q.opts.length];
+  L.p.forEach(([px, py], i) => { const [rx, ry] = L.r; if (((x - ST.x - px) / rx) ** 2 + ((y - ST.y - py) / ry) ** 2 < 1.3) onEvent({type: 'chat', user: simUser(), text: LET[i]}); });
+});
+cv.addEventListener('dblclick', () => stream());
+addEventListener('keydown', e => {
+  const t = e.target.closest ? e.target : document.body;
+  if (t.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === ' ' && t.closest('button')) return;
+  if (key === ' ') { e.preventDefault(); play(); }
+  else if (key === 'r') revealNow();
+  else if (key === 'n') next();
+  else if (key === 'b') { audioInit(); dimJump(); }
+  else if (key === 'h') stream();
+  else if (key === 'escape') stream(false);
+});
+if (document.fonts) for (const wt of ['700', '800']) document.fonts.load(`${wt} 24px "Baloo 2"`, 'Canlı yarışma ışğüöçİ').catch(() => {});
+if (SY) { pickVoice(); SY.addEventListener('voiceschanged', pickVoice); }
+
+function start(d) {
+  d = d || {};
+  if (d.cfg) Object.assign(cfg, d.cfg);
+  writeCfg();
+  let stored = null;
+  try { stored = localStorage.getItem('quiz-questions-3'); } catch { stored = null; }
+  $('qs').value = d.qtext || stored || SETS.hepsi;
+  applyQ();
+  if (Number.isInteger(d.dim) && d.dim >= 0 && d.dim < THEMES.length) S.dim = d.dim;
+  $('dim').value = S.dim; ambInit();
+  for (const o of d.pl || []) { const p = join({id: o.id, name: o.name, bot: o.bot}); Object.assign(p, {score: o.score, streak: o.streak, out: o.out, team: o.team || 0, coins: o.coins || 0}); if (o.out) p.fall = 1; if (o.bot) botN++; }
+  if (location.hash === '#yayin') stream(true);
+  sync(); syncRec(); recLoad();
+  setInterval(() => { syncLB(); syncRec(); }, 1000); setInterval(recSave, 8000);
+  addEventListener('pagehide', () => { recSave(); });
+  resize(); requestAnimationFrame(frame);
+  wsOpen();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({cfg, dim: S.dim, qtext: $('qs').value, pl: [...S.players.values()].map(p => ({id: p.id, name: p.name, bot: p.bot, score: p.score, streak: p.streak, out: p.out, team: p.team, coins: p.coins}))}));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
+}
+</script>
+</body>
+</html>

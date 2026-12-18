@@ -1,2 +1,106 @@
-# tiktok-canli-yarisma
-TikTok canli yayin hediye/bilgi yarismasi
+# Canlı bilgi yarışması (TikTok LIVE)
+
+İzleyiciler yoruma **A / B / C / D** (ya da 1–4) yazar ve karakterleri o renkteki alana yürür. Süre bitince yanlış alanlar delik olur, oradakiler düşer. Yarışma maçlar halinde, hiç durmadan döner: **oylama → maç → final → kutlama → oylama…**
+
+## Oyunun katmanları
+
+### Dünyalar (boyut atlama)
+Beş dünya var: **Stüdyo, Gün batımı, Okyanus, Uzay, Kış masalı**. Her birinin kendi gökyüzü, hareketli ortamı (konfeti, fener, kabarcık, yıldız, kar), sahne renkleri ve kendi telifsiz müziği vardır.
+
+- Bütün yayın birlikte hediye hedefini doldurur. Her hedef sıradaki soruyu **süper tur (3x)** yapar.
+- Belirlediğin sayıda hedef dolunca (varsayılan 2) ekran ışık hızına geçer ve yeni dünyaya atlanır.
+- Açılan dünya sonraki yayına da kalır.
+
+### Maç akışı
+| Tur | Ne olur |
+|---|---|
+| Normal | Erken cevap +50'ye kadar, art arda doğru +20'şer bonus |
+| **Hız turu** (4. soru) | Kısa süre; ilk doğru bilen 3 kişi +150 / +100 / +50 |
+| **Takım turu** (8. soru) | Takımın çoğunluğu doğru şıktaysa takımdaki herkese +150. Takımlar sohbette anlaşmaya çalışır, yorum yağar. |
+| **Final** (son soru) | 3x puan; yanlış bilen maç puanının %30'unu kaybeder; hediyeler takıma 2x puan verir |
+| **Konu oylaması** (maç sonu) | İzleyiciler sonraki maçın konusunu karakterleriyle yürüyerek seçer |
+
+### Hediye güçleri (birikerek açılır, sınırlar panelden değişir)
+| Jeton | Güç | Ekranda |
+|---|---|---|
+| Her hediye | Takımına puan (1 jeton = 10), hedef çubuğu, XP | Gönderenin altında altın halka |
+| 1+ | 2x joker | İsminin yanında 2x |
+| 10+ | Kalkan; elemede oyuna geri döndürür | Kalkan simgesi |
+| 30+ | **Buz bombası:** rakip takım 5 saniye donar, cevap veremez | Karakterler buz kalıbına girer |
+| 50+ | **Yıldırım:** bir yanlış şık silinir | Ekran parlar, yıldırım şıkka düşer |
+| 100+ | **Meteor:** takımının bu sorudaki puanı 2x | Meteor takım çubuğuna çarpar, isim afişi |
+| 500+ | **Efsane:** süper tur ve boyut atlama | Ekran 5 saniye gönderenin adıyla dolar, süre durur |
+
+- **Taht:** Yayının en büyük destekçisi sahnenin yanındaki tahta oturur. Biri onu geçerse "taht el değiştirdi" anonsu yapılır.
+- **Rütbeler:** Toplam desteğe göre Bronz (100), Gümüş (1.000), Altın (5.000) ve Elmas (20.000) rütbeleri isim rozetinde ve karakterin altındaki halkada görünür.
+- **Geri dönüş:** Çok geride kalan takımın hediyeleri 1,5 kat sayılır, böylece savaş son ana kadar açık kalır.
+
+Hediyeler kazanmayı kolaylaştırır ama tek başına kazandırmaz. Maçın yıldızı doğru cevaplarla belirlenir; hediye göndermeyenler de oyunda kalır.
+
+### Bedava katılım
+- **Beğeni çubuğu:** Dolunca sıradaki soruda doğru bilene +50 verilir. Beğenenin karakteri sahneye çıkar, üstünde kalp belirir.
+- **Takip ve paylaşım:** Takip +100 (bir kez), paylaşım +30 (en fazla 3 kez).
+- **Kalıcılık:** Seviyeler, kaç gündür gelindiği ("5. gün"), tüm zamanların lideri (taç) ve takım galibiyetleri yayınlar arasında saklanır.
+
+## Kurulum
+
+1. [Node.js](https://nodejs.org) 20 veya üstünü kur.
+2. Klasörde şunları çalıştır:
+
+```bash
+npm install
+npm start
+```
+
+3. Tarayıcıda **http://localhost:3000** adresini aç.
+
+## Yayında kullanma
+
+1. TikTok'ta canlı yayını başlat. LIVE Studio ya da OBS ile bilgisayardan yayın yapman gerekir.
+2. Oyun sayfasında kullanıcı adını yaz ve **Bağlan**'a bas. İstersen `npm start -- kullaniciadin` ile açılışta otomatik bağlanır.
+3. **Yayın görünümü**'ne bas (H). LIVE Studio'da **Pencere yakalama** ile tarayıcıyı ekle ve dikey düzen seç. Masaüstü sesini de ekle.
+4. **Başlat** (Boşluk).
+
+Kısayollar: R cevabı göster, N sonraki, B boyut atla, H panel.
+
+Yayına çıkmadan önce **10 bot izleyici ekle** ve hediye düğmeleriyle her şeyi dene.
+
+## Sorular
+
+Hazır sette 106 soru ve 7 konu var:
+
+- Emojiden şarkı
+- Şarkı kimin?
+- Lakaplar ve Eurovision
+- Çalgılar ve müzik bilgisi
+- Eksik kelime
+- Doğru mu yanlış mı
+- Genel kültür
+
+Yazım kuralları:
+
+```
+## Konu adı
+Soru | şık | *doğru şık | şık
+Bu şarkının adı ne? | Şımarık | *Kuzu Kuzu | Dudu | ses=kuzu-kuzu.mp3@30
+```
+
+- `## Konu adı` satırı altındaki sorular o konuya girer ve maç sonunda oylanır.
+- Doğru şıkkın başına `*` konur.
+- `ses=` klipleri `public/sesler/` klasöründen okunur ya da panelden seçilir.
+
+## Ses
+
+- Her dünyanın kendi arka plan müziği vardır; şarkı klibi çalarken kısılır.
+- Her güç için ayrı efekt var: buz, yıldırım, meteor, taht, efsane, boyut atlama.
+- Sesli okuma soruyu ve teşekkürleri Türkçe okur. Bilgisayarda Türkçe ses olması gerekir; Windows'ta Ayarlar → Saat ve dil → Konuşma bölümünden eklenir.
+
+## Bilmen gerekenler
+
+- **Ödül vaat etme:** Hediye karşılığında para, hediye kartı, eşya ya da çekiliş vaat etmek kumar sayılabilir ve hediyelerin kapatılmasına yol açabilir. Oyun yalnızca oyun içi güç, puan ve şan verir; öyle kalsın.
+- **Hediye isteme:** Sürekli hediye istemek yerine hediyenin ne işe yaradığını göster. Ekrandaki güç tablosu, taht ve hedef çubuğu bunu yapar.
+- **Yayında kal:** Oyunu açık bırakıp ayrılma. Taht sahibini, efsane gönderenleri ve maçın yıldızını adıyla an. Etkileşimsiz yayınlar kısıtlanabilir.
+- **Kurallar değişebilir:** Yayından önce TikTok LIVE kurallarına bak.
+- **Telifli müzik:** Telifli şarkı çalmak yayının sesinin kapatılmasına yol açabilir.
+- **Resmi olmayan kütüphane:** Yorum ve hediyeleri okuyan `tiktok-live-connector` resmi değildir. TikTok altyapısını değiştirirse bir süre çalışmayabilir; o zaman `npm update` dene. Sık kopuyorsa eulerstream.com'dan anahtar alıp `EULER_API_KEY=anahtarin npm start` ile başlat.
+- **Ekranın alt kısmı:** TikTok'ta yorumların altında kalır. Önemli şeyler üst yarıdadır.
