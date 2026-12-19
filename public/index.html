@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canlı bilgi yarışması</title>
-<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı ve otomatik yeniden bağlanma içerir. Quiz show, team battle, interactive live stream game.">
+<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve konuşan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@ h1{font:800 clamp(32px,4vw,44px)/1.05 'Baloo 2',Nunito,sans-serif;margin:0 0 8px
 .st[data-s=online] .dot{background:#3ee08f}.st[data-s=error] .dot,.st[data-s=offline] .dot,.st[data-s=off] .dot{background:#ff4d5e}.st[data-s=connecting] .dot{background:#7cc4ff}.st[data-s=retrying] .dot,.st[data-s=waiting] .dot{background:#ffb020}
 #net{position:fixed;top:10px;left:10px;z-index:3;max-width:min(560px,calc(100vw - 20px));padding:8px 14px;border-radius:12px;background:#e11d48;color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #net[data-s=waiting]{background:#b45309}
+#unlock{position:fixed;left:10px;bottom:10px;z-index:3;background:#ffd23f;color:#3a2600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 output{font-weight:800;color:var(--ink)}
 .card{background:var(--card);border-radius:16px;padding:16px 18px}
 h2{font:700 21px/1.2 'Baloo 2',Nunito,sans-serif;margin:0 0 4px}
@@ -98,6 +99,8 @@ body.stream #exit{display:block}
     <label class="chk"><input id="vote" type="checkbox" checked> Maç sonu konu oylaması</label>
     <label class="chk"><input id="auto" type="checkbox" checked> Otomatik ilerle</label>
     <label class="chk"><input id="shuf" type="checkbox" checked> Soruları karıştır</label>
+    <label class="chk"><input id="autoStart" type="checkbox" checked> TikTok bağlanınca kendiliğinden başla</label>
+    <label class="chk"><input id="autoPause" type="checkbox" checked> Bağlantı kopunca duraklat, gelince devam et</label>
    </div>
    <div class="row">
     <button id="bStream">Yayın görünümü</button>
@@ -130,6 +133,19 @@ body.stream #exit{display:block}
     <label>Klip sesi<input id="vol" type="range" min="0" max="100" value="80"></label>
    </div>
    <p class="hint" id="ttsInfo">Her dünyanın kendi telifsiz müziği vardır; şarkı klibi çalarken kısılır.</p>
+  </section>
+
+  <section class="card">
+   <h2>Sunucu</h2>
+   <p>Ekranda mikrofonlu bir sunucu yarışmayı anlatır: soruları duyurur, hediye ve takiplere teşekkür eder, serileri, liderlik değişimini, tahtı ve finali coşkuyla haber verir, ortalık sessizleşince izleyiciyi gaza getirir.</p>
+   <div class="row">
+    <label class="chk"><input id="host" type="checkbox" checked> Sunucu konuşsun</label>
+    <label class="chk"><input id="hostVoice" type="checkbox" checked> Sesli konuşsun (Türkçe ses gerekir)</label>
+   </div>
+   <div class="grid">
+    <label>Sunucunun adı<input id="hostName" value="Sunucu" maxlength="16" autocomplete="off"></label>
+    <button id="bHost" type="button">Sunucuyu dene</button>
+   </div>
   </section>
 
   <section class="card">
@@ -170,8 +186,10 @@ body.stream #exit{display:block}
     <label>Jeton başına takım puanı<input id="rate" type="number" min="0" value="10"></label>
     <label>Hediye hedefi (jeton)<input id="goal" type="number" min="1" value="300"></label>
     <label>Hedef sözün (isteğe bağlı)<input id="goalR" placeholder="Örn. şarkı söylerim" maxlength="40" autocomplete="off"></label>
-    <label>Beğeni hedefi<input id="likeG" type="number" min="10" value="500"></label>
+    <label>Beğeni hedefi<input id="likeG" type="number" min="10" value="200"></label>
     <label>Takip bonusu (puan)<input id="folP" type="number" min="0" value="100"></label>
+    <label>Hediye hedefi büyümesi (%)<input id="gGrow" type="number" min="0" max="300" value="30"></label>
+    <label>Beğeni hedefi büyümesi (%)<input id="lGrow" type="number" min="0" max="300" value="50"></label>
    </div>
    <div class="row"><label class="chk"><input id="comeback" type="checkbox" checked> Geri dönüş: çok geride kalan takımın hediyeleri 1,5 kat sayılsın</label></div>
    <p class="hint">Yayının en büyük destekçisi tahta oturur; biri onu geçerse taht el değiştirir. Toplam desteğe göre bronz, gümüş, altın ve elmas rütbeler isimlerin yanında görünür.</p>
@@ -229,7 +247,7 @@ body.stream #exit{display:block}
     <label>Hazır soru seti<select id="preset"><option value="hepsi">Hepsi (konular oylanır)</option><option value="muzik">Sadece müzik</option><option value="genel">Sadece genel kültür</option></select></label>
     <button id="bPreset">Seti kutuya yükle</button>
    </div>
-   <p>Her satır bir soru: <b>Soru | şık | *doğru şık | şık</b>. 2–4 şık olabilir, doğru şıkkın başına * koy. <b>## Konu adı</b> satırı altındaki sorular o konuya girer ve maç sonunda oylanır; tek # ile başlayan satırlar atlanır. Kutudakiler örnek sorulardır.</p>
+   <p>Her satır bir soru: <b>Soru | şık | *doğru şık | şık</b>. 2–4 şık olabilir, doğru şıkkın başına * koy. <b>## Konu adı | zorluk=2</b> satırı altındaki sorular o konuya girer ve maç sonunda oylanır; tek soruya <b>| zorluk=3</b> eklenebilir (1 kolay, 2 orta, 3 zor; maç kolaydan zora ilerler); tek # ile başlayan satırlar atlanır. Kutudakiler örnek sorulardır.</p>
    <textarea id="qs" spellcheck="false" aria-label="Soru listesi"></textarea>
    <div class="row"><button id="bQs" class="pri">Soruları uygula</button><span id="qInfo" class="hint"></span></div>
   </section>
@@ -247,6 +265,7 @@ body.stream #exit{display:block}
 </main>
 <button id="exit" aria-label="Yayın görünümünden çık">Paneli göster</button>
 <div id="net" role="status" hidden></div>
+<button id="unlock" hidden>Ses kapalı: açmak için bir kez tıkla</button>
 
 <script>
 {
@@ -289,7 +308,7 @@ const HAIR = ['#2b1d16', '#5a3a22', '#b8742c', '#1c1c28', '#e2b04a', '#7a2f1f', 
 const SHIRT = ['#ff4d5e', '#ffb020', '#10a597', '#ec5bb8', '#3b82f6', '#8b5cf6', '#f97316', '#ffffff', '#1f2937', '#22c1ee'];
 const PANTS = ['#1f2a5a', '#374151', '#5b3a29', '#0f766e', '#1e3a8a'];
 const BOTN = ['Ayşe', 'Mert', 'Deniz', 'Ece', 'Kaan', 'Zeynep', 'Emir', 'Elif', 'Can', 'Selin', 'Burak', 'Derya', 'Yusuf', 'Defne', 'Arda', 'Nehir', 'Efe', 'Melis', 'Ozan', 'İpek', 'Kerem', 'Asya', 'Baran', 'Duru', 'Umut', 'Lara', 'Tuna', 'Sude', 'Alp', 'Ada'];
-const MUSQ = `## Emojiden şarkı
+const MUSQ = `## Emojiden şarkı | zorluk=1
 Emojilerden şarkıyı bul: 🐑 🐑 | Şımarık | *Kuzu Kuzu | Dudu
 Emojilerden şarkıyı bul: 🌹 💗 | *Gülpembe | Dönence | Firuze
 Emojilerden şarkıyı bul: 😊 | Firuze | *Gülümse | Hadi Bakalım
@@ -299,7 +318,7 @@ Emojilerden şarkıyı bul: 🌆 🌙 | *Bu Akşam | Paramparça | Gülümse
 Emojilerden şarkıyı bul: 🔄 🌍 | Gülpembe | *Dönence | Kuzu Kuzu
 Emojilerden şarkıyı bul: 🥁 🥁 💃 | *Düm Tek Tek | Şıkıdım | Bangır Bangır
 Emojilerden şarkıyı bul: 💋 💋 | *Şımarık | Kuzu Kuzu | Şıkıdım
-## Şarkı kimin?
+## Şarkı kimin? | zorluk=2
 "Şımarık" kimin şarkısı? | Mustafa Sandal | *Tarkan | Kenan Doğulu
 "Gülpembe" şarkısını kim seslendirdi? | Cem Karaca | *Barış Manço | Erkin Koray
 "Firuze" hangi sanatçının şarkısıdır? | Ajda Pekkan | *Sezen Aksu | Nilüfer
@@ -307,74 +326,74 @@ Emojilerden şarkıyı bul: 💋 💋 | *Şımarık | Kuzu Kuzu | Şıkıdım
 "Cevapsız Çınlama" ile tanınan şarkıcı kim? | Hadise | *Aleyna Tilki | Gülşen
 "Bangır Bangır" kimin şarkısı? | Hadise | *Gülşen | Demet Akalın
 "Paramparça" kimin şarkısı? | *Teoman | Haluk Levent | Mustafa Sandal
-"Bir Teselli Ver" ile ünlü sanatçı kim? | Ferdi Tayfur | *Orhan Gencebay | Müslüm Gürses
-"Shape of You" kimin şarkısı? | Justin Bieber | *Ed Sheeran | Bruno Mars
+"Bir Teselli Ver" ile ünlü sanatçı kim? | Ferdi Tayfur | *Orhan Gencebay | Müslüm Gürses | zorluk=3
+"Shape of You" kimin şarkısı? | Justin Bieber | *Ed Sheeran | Bruno Mars | zorluk=1
 "Bohemian Rhapsody" hangi grubun şarkısıdır? | The Beatles | *Queen | ABBA
-"Despacito" şarkısını kim seslendirdi? | Shakira | *Luis Fonsi | Enrique Iglesias
-"Thriller" kimin şarkısı? | Prince | *Michael Jackson | Elvis Presley
+"Despacito" şarkısını kim seslendirdi? | Shakira | *Luis Fonsi | Enrique Iglesias | zorluk=1
+"Thriller" kimin şarkısı? | Prince | *Michael Jackson | Elvis Presley | zorluk=1
 "Blinding Lights" kimin şarkısı? | Drake | *The Weeknd | Post Malone
 "Gangnam Style" hangi ülkeden dünyaya yayıldı? | Japonya | *Güney Kore | Çin
-Holly Valance'ın "Kiss Kiss" şarkısı hangi Türk şarkısının uyarlamasıdır? | Kuzu Kuzu | *Şımarık | Şıkıdım
-## Lakaplar ve Eurovision
-"Megastar" lakabıyla bilinen şarkıcı kim? | Mustafa Sandal | *Tarkan | Murat Boz
+Holly Valance'ın "Kiss Kiss" şarkısı hangi Türk şarkısının uyarlamasıdır? | Kuzu Kuzu | *Şımarık | Şıkıdım | zorluk=3
+## Lakaplar ve Eurovision | zorluk=2
+"Megastar" lakabıyla bilinen şarkıcı kim? | Mustafa Sandal | *Tarkan | Murat Boz | zorluk=1
 Sezen Aksu'nun lakabı nedir? | Süperstar | *Minik Serçe | Sanat Güneşi
 "Süperstar" lakabı hangi sanatçıya aittir? | Sezen Aksu | *Ajda Pekkan | Nilüfer
 "Sanat Güneşi" olarak anılan sanatçı kim? | Müslüm Gürses | *Zeki Müren | Orhan Gencebay
 "Müslüm Baba" olarak bilinen sanatçı kim? | Orhan Gencebay | *Müslüm Gürses | Ferdi Tayfur
 "Pop'un Kralı" olarak anılan şarkıcı kim? | Elvis Presley | *Michael Jackson | Freddie Mercury
-Türkiye Eurovision'ı hangi yıl kazandı? | 1999 | *2003 | 2010
-Sertab Erener Eurovision'ı hangi şarkıyla kazandı? | Düm Tek Tek | *Everyway That I Can | Deli
-Eurovision 2010'da "We Could Be the Same" ile ikinci olan grup? | Athena | *maNga | Mor ve Ötesi
-Hadise Eurovision 2009'da hangi şarkıyla yarıştı? | *Düm Tek Tek | Love Me Back | Deli
-## Çalgılar ve müzik bilgisi
-Piyanoda standart olarak kaç tuş vardır? | 66 | *88 | 100
-Klasik bir gitarın kaç teli vardır? | 4 | *6 | 8
+Türkiye Eurovision'ı hangi yıl kazandı? | 1999 | *2003 | 2010 | zorluk=1
+Sertab Erener Eurovision'ı hangi şarkıyla kazandı? | Düm Tek Tek | *Everyway That I Can | Deli | zorluk=3
+Eurovision 2010'da "We Could Be the Same" ile ikinci olan grup? | Athena | *maNga | Mor ve Ötesi | zorluk=3
+Hadise Eurovision 2009'da hangi şarkıyla yarıştı? | *Düm Tek Tek | Love Me Back | Deli | zorluk=3
+## Çalgılar ve müzik bilgisi | zorluk=2
+Piyanoda standart olarak kaç tuş vardır? | 66 | *88 | 100 | zorluk=1
+Klasik bir gitarın kaç teli vardır? | 4 | *6 | 8 | zorluk=1
 Kemanın kaç teli vardır? | *4 | 5 | 6
 Ney hangi tür çalgıdır? | Telli | *Üflemeli | Vurmalı
 Karadeniz müziğiyle özdeşleşmiş yaylı çalgı hangisidir? | Bağlama | *Kemençe | Ud
 Neşet Ertaş hangi çalgıyla anılır? | Ud | *Bağlama | Kanun
 Do, re, mi diye giden dizide kaç temel nota vardır? | 5 | *7 | 12
 "Dört Mevsim" eserinin bestecisi kim? | Mozart | *Vivaldi | Bach
-"Rondo alla Turca" (Türk Marşı) hangi besteciye aittir? | Vivaldi | *Mozart | Chopin
+"Rondo alla Turca" (Türk Marşı) hangi besteciye aittir? | Vivaldi | *Mozart | Chopin | zorluk=3
 The Beatles hangi şehirde kuruldu? | Londra | *Liverpool | Manchester
-İstiklal Marşı'nın bestecisi kimdir? | Mehmet Akif Ersoy | *Osman Zeki Üngör | Itri
+İstiklal Marşı'nın bestecisi kimdir? | Mehmet Akif Ersoy | *Osman Zeki Üngör | Itri | zorluk=3
 Reggae müziğiyle özdeşleşmiş sanatçı kim? | Elvis Presley | *Bob Marley | Frank Sinatra
 Barış Manço'nun çocuklarla yaptığı TV programının adı neydi? | Çocuk Saati | *7'den 77'ye | Bizim Sokak
-## Eksik kelime
+## Eksik kelime | zorluk=2
 Eksik kelime: "Ali ___" (MFÖ) | *Desidero | Baba | Kemal
-Eksik kelime: "Bangır ___" (Gülşen) | *Bangır | Gümbür | Şangır
+Eksik kelime: "Bangır ___" (Gülşen) | *Bangır | Gümbür | Şangır | zorluk=1
 Eksik kelime: "Cevapsız ___" (Aleyna Tilki) | Arama | *Çınlama | Mesaj
 Eksik kelime: "Düm Tek ___" (Hadise) | Düm | *Tek | Tak
 Eksik kelime: "Bir Teselli ___" (Orhan Gencebay) | *Ver | Bul | Al
-Eksik kelime: "Kuzu ___" (Tarkan) | Kuzucuk | *Kuzu | Kuzum
-Eksik kelime: "Everyway That I ___" (Sertab Erener) | Could | *Can | Want
-Eksik kelime: "Shake It Up ___" (Kenan Doğulu) | Bebeğim | *Şekerim | Canım
-Eksik kelime: "Love Me ___" (Can Bonomo) | Now | *Back | Again
-Eksik kelime: "We Could Be the ___" (maNga) | One | *Same | Best
-Eksik kelime: "Shape of ___" (Ed Sheeran) | Love | *You | Me
+Eksik kelime: "Kuzu ___" (Tarkan) | Kuzucuk | *Kuzu | Kuzum | zorluk=1
+Eksik kelime: "Everyway That I ___" (Sertab Erener) | Could | *Can | Want | zorluk=3
+Eksik kelime: "Shake It Up ___" (Kenan Doğulu) | Bebeğim | *Şekerim | Canım | zorluk=3
+Eksik kelime: "Love Me ___" (Can Bonomo) | Now | *Back | Again | zorluk=3
+Eksik kelime: "We Could Be the ___" (maNga) | One | *Same | Best | zorluk=3
+Eksik kelime: "Shape of ___" (Ed Sheeran) | Love | *You | Me | zorluk=1
 Eksik kelime: "Bohemian ___" (Queen) | *Rhapsody | Symphony | Dream
 Eksik kelime: "Blinding ___" (The Weeknd) | Nights | *Lights | Eyes
-Eksik kelime: "Gangnam ___" (PSY) | *Style | Party | Dance
+Eksik kelime: "Gangnam ___" (PSY) | *Style | Party | Dance | zorluk=1
 Eksik kelime: "Rolling in the ___" (Adele) | Night | *Deep | Rain
 Eksik kelime: "Bad ___" (Lady Gaga) | *Romance | Habit | Dream
-Eksik kelime: "Uptown ___" (Bruno Mars) | Girl | *Funk | Love
-## Doğru mu yanlış mı
-Tarkan'ın "Şımarık" şarkısı 1997'de çıktı. Doğru mu? | *Doğru | Yanlış
-Barış Manço "Gülpembe"yi babaannesi için yazdı. Doğru mu? | *Doğru | Yanlış
+Eksik kelime: "Uptown ___" (Bruno Mars) | Girl | *Funk | Love | zorluk=3
+## Doğru mu yanlış mı | zorluk=1
+Tarkan'ın "Şımarık" şarkısı 1997'de çıktı. Doğru mu? | *Doğru | Yanlış | zorluk=3
+Barış Manço "Gülpembe"yi babaannesi için yazdı. Doğru mu? | *Doğru | Yanlış | zorluk=3
 Kemanın 6 teli vardır. Doğru mu? | Doğru | *Yanlış
 Ney vurmalı bir çalgıdır. Doğru mu? | Doğru | *Yanlış
-Türkiye 2004'te Eurovision'a İstanbul'da ev sahipliği yaptı. Doğru mu? | *Doğru | Yanlış
+Türkiye 2004'te Eurovision'a İstanbul'da ev sahipliği yaptı. Doğru mu? | *Doğru | Yanlış | zorluk=2
 Mozart Avusturyalı bir bestecidir. Doğru mu? | *Doğru | Yanlış
-Beethoven ileri yaşlarında işitme yetisini kaybetti. Doğru mu? | *Doğru | Yanlış
+Beethoven ileri yaşlarında işitme yetisini kaybetti. Doğru mu? | *Doğru | Yanlış | zorluk=3
 The Beatles Amerikalı bir gruptur. Doğru mu? | Doğru | *Yanlış
 Gitar vurmalı bir çalgıdır. Doğru mu? | Doğru | *Yanlış
-"Despacito" İspanyolca bir şarkıdır. Doğru mu? | *Doğru | Yanlış
+"Despacito" İspanyolca bir şarkıdır. Doğru mu? | *Doğru | Yanlış | zorluk=1
 Zeki Müren'e "Sanat Güneşi" denir. Doğru mu? | *Doğru | Yanlış
 Sezen Aksu'nun lakabı "Süperstar"dır. Doğru mu? | Doğru | *Yanlış
 # Kendi klibinle şarkı tahmini: "Şarkı klipleri" kutusundan dosyayı seç, satırın başındaki # işaretini sil
 # Bu şarkının adı ne? | Şımarık | *Kuzu Kuzu | Dudu | ses=kuzu-kuzu.mp3
 # Bu şarkının adı ne? | *Gülpembe | Dönence | ses=gulpembe.mp3@30`;
-const GENQ = `## Genel kültür
+const GENQ = `## Genel kültür | zorluk=1
 Türkiye'nin başkenti neresidir? | İstanbul | *Ankara | İzmir
 Penguenler uçabilir mi? | Evet | *Hayır
 Hangi gezegen "Kızıl Gezegen" olarak bilinir? | Venüs | *Mars | Jüpiter
@@ -386,33 +405,33 @@ Güneş Sistemi'nin en büyük gezegeni hangisidir? | Satürn | *Jüpiter | Nept
 Bir üçgenin iç açıları toplamı kaç derecedir? | 90 | *180 | 360
 Ay kendi ışığını üretir mi? | Evet | *Hayır
 Hangisi bir memelidir? | Köpek balığı | *Yunus | Ahtapot
-Satrançta oyunun başında her oyuncunun kaç piyonu vardır? | 6 | *8 | 10
+Satrançta oyunun başında her oyuncunun kaç piyonu vardır? | 6 | *8 | 10 | zorluk=2
 Mona Lisa tablosunu kim yaptı? | Picasso | *Leonardo da Vinci | Van Gogh | Rembrandt
 Türkiye'nin en yüksek dağı hangisidir? | Erciyes | *Ağrı Dağı | Uludağ
 Hangi hayvan "çölün gemisi" olarak bilinir? | At | *Deve | Fil
 7 x 8 kaçtır? | 54 | *56 | 64
 Japonya'nın başkenti neresidir? | Kyoto | *Tokyo | Osaka
 Hangisi Karadeniz kıyısında bir ildir? | Konya | *Trabzon | Antalya
-1 kg pamuk mu daha ağırdır, 1 kg demir mi? | Demir | Pamuk | *İkisi eşit
-Suç ve Ceza romanının yazarı kimdir? | Tolstoy | *Dostoyevski | Çehov
-Hangisi bir asal sayıdır? | 9 | 15 | *17 | 21
+1 kg pamuk mu daha ağırdır, 1 kg demir mi? | Demir | Pamuk | *İkisi eşit | zorluk=2
+Suç ve Ceza romanının yazarı kimdir? | Tolstoy | *Dostoyevski | Çehov | zorluk=2
+Hangisi bir asal sayıdır? | 9 | 15 | *17 | 21 | zorluk=2
 Olimpiyat bayrağında kaç halka vardır? | 4 | *5 | 6
 Bal arısının kaç bacağı vardır? | *6 | 8
 Kanı vücuda pompalayan organ hangisidir? | Akciğer | *Kalp | Böbrek
-Mimar Sinan'ın "ustalık eserim" dediği cami hangisidir? | Süleymaniye | *Selimiye | Şehzade
-Hangisi Türkiye'nin komşusu değildir? | Gürcistan | Bulgaristan | *Macaristan | İran
+Mimar Sinan'ın "ustalık eserim" dediği cami hangisidir? | Süleymaniye | *Selimiye | Şehzade | zorluk=3
+Hangisi Türkiye'nin komşusu değildir? | Gürcistan | Bulgaristan | *Macaristan | İran | zorluk=2
 Yüzölçümü en büyük kıta hangisidir? | Afrika | *Asya | Avrupa
-Botanik olarak domates nedir? | Sebze | *Meyve
+Botanik olarak domates nedir? | Sebze | *Meyve | zorluk=2
 Türkiye Cumhuriyeti hangi yıl ilan edildi? | 1920 | *1923 | 1938
-Kutup ayıları doğal olarak nerede yaşar? | Antarktika | *Kuzey Kutbu | Amazon`;
+Kutup ayıları doğal olarak nerede yaşar? | Antarktika | *Kuzey Kutbu | Amazon | zorluk=2`;
 const SETS = {hepsi: MUSQ + '\n' + GENQ, muzik: MUSQ, genel: GENQ};
 
 const cfg = {title: 'Şarkı tahmin yarışması', dur: 20, matchLen: 10, mode: 'points', teams: true, rounds: true, vote: true, auto: true, shuf: true, bots: true,
   autoDim: false, dimEvery: 2, comeback: true, sfx: true, bgm: true, bgmVol: 35, vol: 80, tts: false, ttsThanks: true,
-  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 500, followPts: 100, safeT: 0, safeB: 0, safeS: 0, safe: true};
+  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 200, followPts: 100, goalGrow: 30, likeGrow: 50, autoStart: true, autoPause: true, host: true, hostVoice: true, hostName: 'Sunucu', safeT: 0, safeB: 0, safeS: 0, safe: true};
 const S = {phase: 'lobby', qi: -1, qn: 0, match: 1, order: [], used: new Set(), cat: null, t: 0, paused: true, q: null, removed: new Set(), players: new Map(),
   toasts: [], fl: [], parts: [], banners: [], fx: [], amb: [], time: 0, started: 0, last: {ok: 0, bad: 0}, team: [0, 0], tx2: [false, false], tx2Next: [false, false],
-  goal: {lvl: 1, c: 0}, likes: 0, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), frz: null, frzNext: null,
+  goal: {lvl: 1, c: 0, need: 300}, likes: 0, likeNeed: 200, likeLvl: 1, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), frz: null, frzNext: null, autoPaused: false,
   crown: null, throne: null, res: null, lastWelcome: -9, coins: 0, bt: 0, dim: 0, beat: 0};
 let Q = [], k = 1, bg = null, bgDim = -1, ws = null, ac = null, botN = 0;
 const LOCAL = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
@@ -660,7 +679,7 @@ function half() {
   const wrong = S.q.opts.map((_, i) => i).filter(i => i !== S.q.c && !S.removed.has(i));
   if (wrong.length < 2) return false;
   const i = rnd(wrong), [x, y] = padXY(i);
-  S.removed.add(i); fx('bolt', {x, y, d: .7}); blip('bolt');
+  S.removed.add(i); fx('bolt', {x, y, d: .7}); blip('bolt'); host('bolt', {}, 2);
   for (const p of S.players.values()) if (p.ans === i) { p.ans = -1; [p.tx, p.ty] = home(p); if (p.bot) { p.bAt = S.q.dur - S.t + 1 + Math.random() * 2; p.bPick = S.q.c; } }
   return true;
 }
@@ -670,6 +689,7 @@ const rateFor = t => cfg.teamRate * (trailing(t) ? 1.5 : 1) * (finalNow() ? 2 : 
 function teamPts(t, n) { if (!cfg.teams || !n) return; S.team[t] += n; floater(t ? 600 : 120, TOPY + 10, '+' + fmt(n), TEAM[t].c, 26); }
 function freeze(t, by) {
   if (S.phase === 'question' && !S.q.vote) S.frz = {team: t, until: S.time + 5}; else S.frzNext = t;
+  host('freeze', {team: TEAM[t].n}, 2);
   toast(`${by.name} buz bombası attı: ${TEAM[t].n} takım 5 sn donuk!`, '#0284c7'); blip('ice');
   if (!RM.matches) for (const p of S.players.values()) if (p.team === t && !p.out && S.parts.length < 450) for (let i = 0; i < 3; i++) S.parts.push({x: p.x, y: p.y - 50, vx: (Math.random() - .5) * 160, vy: -Math.random() * 200, r: 0, vr: 2, c: '#e0f7ff', t: 1 + Math.random()});
 }
@@ -678,7 +698,7 @@ function throneCheck(p) {
   if (th && th.id === p.id) { th.c = p.coins; th.name = p.name; th.team = p.team; return; }
   if (!th || p.coins > th.c) {
     S.throne = {id: p.id, name: p.name, c: p.coins, skin: p.skin, hair: p.hair, team: p.team};
-    if (p.coins >= 10) { banner(`${p.name} tahta oturdu!`, th ? `${th.name} tahttan indi · ${fmt(p.coins)} jeton destek` : `Yayının en büyük destekçisi · ${fmt(p.coins)} jeton`, '#d97706'); blip('throne'); }
+    if (p.coins >= 10) { host('throne', {name: p.name}, 3); banner(`${p.name} tahta oturdu!`, th ? `${th.name} tahttan indi · ${fmt(p.coins)} jeton destek` : `Yayının en büyük destekçisi · ${fmt(p.coins)} jeton`, '#d97706'); blip('throne'); }
   }
 }
 function pickCoins() { const r = Math.random(); return r < .7 ? 1 : r < .85 ? 10 : r < .92 ? 30 : r < .96 ? 50 : r < .99 ? 100 : 500; }
@@ -700,38 +720,45 @@ function gift(p, gf) {
     else { S.supNext = true; got.push('süper tur'); }
   }
   const col = cfg.teams ? TEAM[p.team].c : '#d946ef';
+  host(coins >= cfg.gL ? 'legend' : coins >= cfg.gT ? 'big' : 'gift', {name: p.name, team: TEAM[p.team].n}, coins >= cfg.gT ? 3 : 1);
+  if (coins >= cfg.gT && cfg.teams) host('meteor', {team: TEAM[p.team].n}, 2);
   if (coins >= cfg.gL) { S.supNext = true; got.push('süper tur', 'boyut atlama'); fx('legend', {name: p.name, sub: `${nm} · ${got.join(' · ')}`, d: 5}); blip('legend'); }
   else if (coins >= cfg.gT) { banner(p.name, `${nm} · ${got.join(' · ')}`, col); burst(W / 2, 640, 90); blip('big'); }
   else { toast(`${p.name}: ${nm} → ${got.join(', ') || 'teşekkürler!'}`, cfg.teams ? TEAM[p.team].c : '#ff8a1f'); blip('gift', coins); }
   const t1 = tierOf(r.c);
   if (t1 && (!t0 || t1[1] !== t0[1])) { banner(`${p.name} artık ${t1[1]}!`, `Toplam ${fmt(r.c)} jeton destek · rütbe ismin yanında`, t1[3]); blip('lvl'); }
   throneCheck(p);
-  if (cfg.ttsThanks) say(coins >= cfg.gT ? `Vay! ${speakable(p.name)}, muhteşem hediye, teşekkürler!` : `${speakable(p.name)}, teşekkürler!`, coins >= cfg.gT);
+  if (cfg.ttsThanks && !cfg.host) say(coins >= cfg.gT ? `Vay! ${speakable(p.name)}, muhteşem hediye, teşekkürler!` : `${speakable(p.name)}, teşekkürler!`, coins >= cfg.gT);
   goalAdd(coins);
 }
+// Hedefler büyür ve akılda kalan yuvarlak sayılara oturur: 300 → 400 → 500 → 650 → 850…
+const nice = n => { const st = n < 1000 ? 50 : n < 5000 ? 100 : 500; return Math.max(st, Math.round(n / st) * st); };
+const grow = (n, pct) => Math.max(n + (n < 1000 ? 50 : 100), nice(n * (1 + pct / 100)));
 function goalAdd(c) {
   S.goal.c += c;
-  while (S.goal.c >= cfg.goal) {
-    S.goal.c -= cfg.goal; S.goal.lvl++; S.supNext = true;
+  while (S.goal.c >= S.goal.need) {
+    S.goal.c -= S.goal.need; S.goal.lvl++; S.supNext = true; S.goal.need = grow(S.goal.need, cfg.goalGrow);
+    host('goal', {goal: fmt(S.goal.need)}, 3);
     const jump = cfg.dimEvery > 0 && (S.goal.lvl - 1) % cfg.dimEvery === 0;
     banner('Hediye hedefi tamam!', 'Sıradaki soru süper tur: 3x puan' + (jump ? ' · boyut atlanıyor!' : '') + (cfg.goalReward ? ` · ${cfg.goalReward}` : ''), '#f59e0b');
     burst(238, GOALY + 18, 140); blip('goal');
-    if (cfg.ttsThanks) say('Hediye hedefi tamamlandı! Sıradaki soru süper tur.', true);
+    if (cfg.ttsThanks && !cfg.host) say('Hediye hedefi tamamlandı! Sıradaki soru süper tur.', true);
     if (jump) dimJump();
   }
 }
 function like(p, n) {
   S.likes += n; p.heart = 1;
-  if (S.likes >= cfg.likeGoal) {
-    S.likes %= cfg.likeGoal; S.lbNext = true;
+  if (S.likes >= S.likeNeed) {
+    S.likes -= S.likeNeed; S.lbNext = true; S.likeLvl++; S.likeNeed = grow(S.likeNeed, cfg.likeGrow);
+    host('likeGoal', {goal: fmt(S.likeNeed)}, 2);
     banner('Beğeni hedefi doldu!', 'Sıradaki soruda doğru bilene +50 puan', '#ec5bb8'); burst(574, GOALY + 18, 70); blip('goal');
   }
 }
 function follow(p) {
   if (S.followed.has(p.id)) return;
-  S.followed.add(p.id); p.score += cfg.followPts; teamPts(p.team, cfg.followPts); addXP(p, 20);
+  S.followed.add(p.id); host('follow', {name: p.name}); p.score += cfg.followPts; teamPts(p.team, cfg.followPts); addXP(p, 20);
   toast(`${p.name} takip etti: +${cfg.followPts} puan`, '#ec5bb8');
-  if (cfg.ttsThanks) say(`${speakable(p.name)}, takip için teşekkürler!`);
+  if (cfg.ttsThanks && !cfg.host) say(`${speakable(p.name)}, takip için teşekkürler!`);
 }
 function share(p) {
   const n = S.shares.get(p.id) || 0;
@@ -763,7 +790,100 @@ function dimJump(to) {
 }
 function switchDim(i) {
   S.dim = i; REC.dim = i; recDirty = true; bg = null; ambInit(); $('dim').value = i;
-  banner('Boyut atlandı!', `Yeni dünya: ${TH().n}`, '#0ea5e9'); burst(W / 2, 640, 120);
+  banner('Boyut atlandı!', `Yeni dünya: ${TH().n}`, '#0ea5e9'); host('dim', {world: TH().n}, 3); burst(W / 2, 640, 120);
+}
+
+/* ---------- sanal sunucu ---------- */
+const LINES = {
+  start: ['Hoş geldiniz! {title} başlıyor! Cevap için yoruma harf yazmanız yeterli.', 'Merhaba merhaba! Yarışma başlıyor, takımınızı seçin: kırmızı mı mavi mi?'],
+  match: ['{n}. maç başlıyor! Kolay sorularla ısınalım.', 'Yeni maç, yeni şans! {n}. maç başladı.', 'Takımlar hazır mı? {n}. maç başlıyor!'],
+  q: ['Soru geliyor!', 'Bakalım bunu kim bilecek?', 'Hazır mısınız? Yeni soru!', 'Dikkat, süre başladı!', 'Bu soru biraz düşündürecek.'],
+  q3: ['Zor soru geliyor, dikkat!', 'Bunu bilen gerçekten usta!', 'Şimdi işler ciddileşiyor, zor soru!'],
+  hiz: ['Hız turu! İlk bilen üç kişi bonus kapar, çabuk olun!', 'Hızlı parmaklar, şimdi sıra sizde!'],
+  takim: ['Takım turu! Takımınızın çoğunluğu aynı cevabı yazmalı, anlaşın!', 'Takım ruhu zamanı! Çoğunluk doğruysa herkes kazanır.'],
+  final: ['Final sorusu! Üç kat puan, yanlış cevap puan götürür!', 'Ve final! Kazanan bu soruyla belli olacak!'],
+  sup: ['Süper tur! Bu soruda doğru cevap üç kat puan!'],
+  last5: ['Son beş saniye!', 'Acele edin, süre bitiyor!', 'Beş, dört, üç...'],
+  ok: ['Doğru cevap {ans}! {ok} kişi bildi, harikasınız!', 'Evet, cevap {ans}! Bilenlere tebrikler!', '{ans} şıkkı doğru! {ok} kişi puanları kaptı.'],
+  all: ['Herkes bildi, bu kolaydı!', 'Tam isabet, kimse şaşmadı!'],
+  none: ['Kimse bilemedi! Doğru cevap {ans}. Zor soruydu.', 'Vay, hepiniz yanıldınız! Cevap {ans} idi.'],
+  streak: ['{name} durdurulamıyor, üst üste {n} doğru!', '{name} alev aldı! {n} seri!'],
+  gift: ['{name}, teşekkürler!', '{name} sağ ol, {team} takıma güç geldi!', 'Teşekkürler {name}!'],
+  big: ['Vay be {name}! Muhteşem bir hediye!', '{name} sahneyi salladı! Teşekkürler!'],
+  legend: ['Efsane! {name} ekranı ele geçirdi! Boyut atlıyoruz!'],
+  throne: ['Taht el değiştirdi! Yeni hükümdar {name}!', '{name} tahta oturdu! Yayının en büyük destekçisi!'],
+  freeze: ['Buz bombası! {team} takım buz kesti!', 'Brr! {team} takım beş saniye donuk!'],
+  bolt: ['Yıldırım düştü, bir yanlış şık gitti!'],
+  meteor: ['Meteor! {team} takımın puanı bu soruda iki kat!'],
+  goal: ['Hediye hedefi tamam! Sıradaki soru süper tur! Yeni hedef {goal} jeton.', 'Başardınız! Süper tur geliyor. Sıradaki hedef {goal} jeton.'],
+  likeGoal: ['Beğeniler doldu! Sıradaki soruda doğru bilene artı elli! Yeni hedef {goal} beğeni.'],
+  follow: ['{name} aramıza katıldı, takip için teşekkürler!', 'Hoş geldin {name}, takip için sağ ol!'],
+  lead: ['{team} takım öne geçti!', 'Liderlik değişti, şimdi {team} takım önde!'],
+  win: ['{team} takım kazandı! Maçın yıldızı {name}!', 'Ve kazanan {team} takım! Tebrikler, maçın yıldızı {name}!'],
+  winSolo: ['Maçın yıldızı {name}! Tebrikler!'],
+  vote: ['Sıradaki konuyu siz seçin! Harfinizi yazın.', 'Oylama zamanı! Hangi konu gelsin?'],
+  voted: ['Kararınız: {cat}! Hadi başlayalım.'],
+  dim: ['Boyut atlıyoruz! {world} dünyasına hoş geldiniz!'],
+  pause: ['Bağlantı koptu, birazdan devam ediyoruz!'],
+  resume: ['Geri döndük! Kaldığımız yerden devam!'],
+  idle: ['Takımını seçmeyen kaldı mı? Kırmızı ya da mavi yazın!', 'Ekrana dokunun, beğeni çubuğunu birlikte dolduralım!', 'Yeni gelenler hoş geldiniz! Cevap için yoruma harf yazmanız yeterli.',
+    'Yayının en büyük destekçisi tahta oturuyor, unutmayın!', 'Takip eden herkese bonus puan var!', '{lead} takım önde, {trail} takım yetişebilecek mi?'],
+  demo: ['Merhaba! Ben {host}, bu akşamki sunucunuzum. Hazırsanız başlayalım!']
+};
+const HOST = {q: [], cur: null, t: 0, idle: 0, lead: -1, talk: 0};
+function host(key, v = {}, prio = 1) {
+  if (!cfg.host || !LINES[key]) return;
+  const text = rnd(LINES[key]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+  if (prio < 2 && (HOST.q.length >= 2 || (HOST.cur && HOST.cur.prio >= 2))) return; // meşgulken küçük laflar düşer
+  if (prio >= 3) HOST.q.unshift({text, prio}); else HOST.q.push({text, prio});
+  if (HOST.q.length > 4) HOST.q.length = 4;
+}
+function hostTick(dt) {
+  if (!cfg.host) { HOST.cur = null; HOST.q.length = 0; return; }
+  if (!HOST.cur && HOST.q.length) {
+    HOST.cur = HOST.q.shift(); HOST.t = Math.min(5.5, 1.8 + HOST.cur.text.length * .055); HOST.idle = 0;
+    if (cfg.hostVoice) say(HOST.cur.text.replace(/\p{Extended_Pictographic}/gu, ''), HOST.cur.prio >= 3);
+  }
+  if (HOST.cur) { HOST.t -= dt; if (HOST.t <= 0) HOST.cur = null; }
+  HOST.idle += dt;
+  if (HOST.idle > 28 && !HOST.cur && S.phase !== 'lobby') {
+    const ld = S.team[0] === S.team[1] ? -1 : S.team[0] > S.team[1] ? 0 : 1;
+    const pool = LINES.idle.filter(l => cfg.teams ? (ld >= 0 || !l.includes('{lead}')) : !/takım/i.test(l));
+    host('idle', ld >= 0 ? {lead: TEAM[ld].n, trail: TEAM[1 - ld].n} : {}, 1);
+    if (HOST.q.length && /\{|takım önde/.test(HOST.q[HOST.q.length - 1].text) && ld < 0) HOST.q.pop();
+    void pool; HOST.idle = 0;
+  }
+  if (cfg.teams && S.team[0] + S.team[1] >= 400 && S.team[0] !== S.team[1]) {
+    const ld = S.team[0] > S.team[1] ? 0 : 1;
+    if (HOST.lead >= 0 && ld !== HOST.lead && /question|reveal|board/.test(S.phase)) host('lead', {team: TEAM[ld].n}, 2);
+    HOST.lead = ld;
+  }
+}
+function drawHost() {
+  if (!cfg.host) return;
+  const x = 56, y = HY + 20, talk = HOST.cur && !RM.matches ? Math.abs(Math.sin(S.time * 14)) : 0;
+  g.fillStyle = 'rgba(6,14,70,.35)'; g.beginPath(); g.arc(x + 2, y + 4, 30, 0, 7); g.fill();
+  g.fillStyle = '#7c3aed'; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill();
+  g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke();
+  g.save(); g.beginPath(); g.arc(x, y, 28, 0, 7); g.clip();
+  g.fillStyle = '#1f1147'; rr(x - 20, y + 10, 40, 30, 10);                       // ceket
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - 6, y + 10); g.lineTo(x + 6, y + 10); g.lineTo(x, y + 22); g.fill();
+  g.fillStyle = '#e11d48'; g.beginPath(); g.moveTo(x - 8, y + 12); g.lineTo(x, y + 15); g.lineTo(x + 8, y + 12); g.lineTo(x + 8, y + 18); g.lineTo(x, y + 15); g.lineTo(x - 8, y + 18); g.fill(); // papyon
+  g.fillStyle = '#f3c9a5'; g.beginPath(); g.arc(x, y - 4, 14, 0, 7); g.fill();     // yüz
+  g.fillStyle = '#2b1d16'; g.beginPath(); g.arc(x, y - 7, 14.6, Math.PI * 1.05, Math.PI * 1.95); g.fill();
+  g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(x - 5, y - 4, 1.8, 0, 7); g.fill(); g.beginPath(); g.arc(x + 5, y - 4, 1.8, 0, 7); g.fill();
+  g.fillStyle = '#7f1d1d'; ell(x, y + 3, 4, 1 + talk * 3); g.fill();              // konuşan ağız
+  g.restore();
+  g.fillStyle = '#334155'; rr(x + 16, y - 2, 6, 18, 3); g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(x + 19, y - 4, 6, 0, 7); g.fill(); // mikrofon
+  g.font = `800 12px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; outlined(cfg.hostName || 'Sunucu', x, y + 38, '#fff', 'rgba(6,14,70,.8)');
+  if (!HOST.cur) return true;
+  const T = fit(HOST.cur.text, 560, 2, 21, 14), w = Math.min(604, Math.max(...T.L.map(l => g.measureText(l).width)) + 36), h = T.L.length > 1 ? 54 : 40, bx = 96, by = y - h / 2;
+  g.fillStyle = 'rgba(6,14,70,.35)'; rr(bx + 2, by + 4, w, h, 18);
+  g.fillStyle = '#fff'; rr(bx, by, w, h, 18);
+  g.beginPath(); g.moveTo(bx + 2, y - 7); g.lineTo(bx - 10, y); g.lineTo(bx + 2, y + 7); g.fill();
+  g.strokeStyle = '#7c3aed'; g.lineWidth = 3; g.beginPath(); g.roundRect(bx + 1.5, by + 1.5, w - 3, h - 3, 16.5); g.stroke();
+  g.fillStyle = '#1f1147'; g.textAlign = 'left'; lines(T, bx + 18, y + 1, T.s * 1.15);
+  return false;
 }
 
 /* ---------- olaylar (TikTok ya da simülasyon) ---------- */
@@ -817,12 +937,32 @@ function startMatch() {
   buildOrder();
   if (cfg.autoDim && S.match > 1) dimJump();
 }
+// Maçın başı kolay, ortası orta, sonu ve final zor
+function targetLevel(n) {
+  if (n >= cfg.matchLen) return 3;
+  const f = (n - 1) / Math.max(1, cfg.matchLen - 1);
+  return f < .34 ? 1 : f < .67 ? 2 : 3;
+}
+// Seçilen konudan, istenen zorluğa en yakın, daha önce sorulmamış rastgele bir soru
+function pickQ(level) {
+  const all = Q.map((_, i) => i);
+  for (let round = 0; round < 2; round++) {
+    for (const useCat of S.cat ? [true, false] : [false]) {
+      for (const dd of [0, -1, 1, -2, 2]) {
+        const lv = level + dd;
+        if (lv < 1 || lv > 3) continue;
+        const pool = all.filter(i => !S.used.has(i) && (Q[i].d || 2) === lv && (!useCat || Q[i].cat === S.cat));
+        if (pool.length) return cfg.shuf ? rnd(pool) : pool[0];
+      }
+    }
+    S.used.clear(); // hepsi soruldu: baştan karıştır
+  }
+  return 0;
+}
 function nextQ() {
   if (!Q.length) return;
-  S.qi++;
-  if (S.qi >= S.order.length) { buildOrder(); S.qi = 0; }
   S.qn++;
-  const idx = S.order[S.qi], q = Q[idx], kind = roundKind(S.qn), dur = kind === 'hiz' ? Math.max(6, Math.round(cfg.dur * .6)) : cfg.dur;
+  const idx = pickQ(targetLevel(S.qn)), q = Q[idx], kind = roundKind(S.qn), dur = kind === 'hiz' ? Math.max(6, Math.round(cfg.dur * .6)) : cfg.dur;
   S.used.add(idx);
   S.q = {...q, dur, kind}; S.removed = new Set(); S.phase = 'question'; S.t = dur; S.paused = false;
   S.sup = S.supNext; S.supNext = false; S.lb = S.lbNext; S.lbNext = false; S.tx2 = S.tx2Next; S.tx2Next = [false, false];
@@ -838,9 +978,10 @@ function nextQ() {
       p.bG = Math.random() < .06 ? [1 + Math.random() * (dur - 3), pickCoins()] : null;
     }
   }
-  if (S.qn === 1) S.started = alive();
+  if (S.qn === 1) { S.started = alive(); host('match', {n: S.match}, 2); }
   blip('start'); playClip(); readQ();
   if (KIND[kind]) banner(...KIND[kind].slice(0, 3));
+  if (S.sup) host('sup', {}, 2); else if (KIND[kind]) host(kind, {}, 2); else if (S.qn > 1) host(q.d === 3 ? 'q3' : 'q');
   if (S.sup) banner('Süper tur!', 'Bu soruda doğru cevap 3x puan', '#f59e0b');
   sync();
 }
@@ -856,7 +997,7 @@ function startVote() {
     [p.tx, p.ty] = home(p);
     if (p.bot) { p.bAt = 1 + Math.random() * 8; p.bPick = Math.random() * opts.length | 0; p.bG = null; }
   }
-  blip('start'); sync();
+  blip('start'); host('vote', {}, 2); sync();
   return true;
 }
 function tallyVote() {
@@ -866,7 +1007,7 @@ function tallyVote() {
   q.c = w; S.cat = q.opts[w] === 'Karışık' ? null : q.opts[w];
   S.phase = 'reveal'; S.t = 3; S.last = {ok: cnt[w], bad: 0};
   for (const p of S.players.values()) if (p.ans === w) p.jump = 1;
-  banner('Sonraki konu', q.opts[w], DK[w]); blip('ok');
+  banner('Sonraki konu', q.opts[w], DK[w]); blip('ok'); host('voted', {cat: q.opts[w]}, 2);
   sync();
 }
 function reveal() {
@@ -883,13 +1024,13 @@ function reveal() {
     if (p.out) continue;
     const wrong = p.ans >= 0 && p.ans !== c, none = p.ans < 0;
     if (p.ans === c) {
-      const base = 100 + Math.round(50 * Math.max(0, p.at) / q.dur) + Math.min(p.streak, 5) * 20 + ([150, 100, 50][fast.indexOf(p)] || 0);
+      const base = (1 + .25 * ((q.d || 2) - 1)) * 100 + Math.round(50 * Math.max(0, p.at) / q.dur) + Math.min(p.streak, 5) * 20 + ([150, 100, 50][fast.indexOf(p)] || 0);
       const pts = Math.round(base * (p.joker ? 2 : 1) * (cfg.teams && S.tx2[p.team] ? 2 : 1) * (S.sup ? 3 : 1) * (kind === 'final' ? 3 : 1)) + (S.lb ? 50 : 0);
       p.score += pts; p.streak++; p.jump = 1.2; p.joker = false; ok++;
       const r = recP(p.id); r.sc += pts; r.bs = Math.max(r.bs, p.streak); addXP(p, 20);
       if (cfg.teams) S.team[p.team] += pts;
       if (few) floater(p.x, p.y - 112, '+' + fmt(pts), '#16a34a');
-      if ([3, 5, 10].includes(p.streak)) toast(`${p.name} üst üste ${p.streak} doğru!`, '#f97316');
+      if ([3, 5, 10].includes(p.streak)) host('streak', {name: p.name, n: p.streak}, 2); if ([3, 5, 10].includes(p.streak)) toast(`${p.name} üst üste ${p.streak} doğru!`, '#f97316');
     } else if (wrong || (none && elim)) {
       bad++;
       if (wrong) p.joker = false;
@@ -914,7 +1055,8 @@ function reveal() {
   if (!few && ok) { const [x, y] = padXY(c); floater(x, y - 60, `${ok} kişi doğru!`, '#16a34a', 34); }
   S.last = {ok, bad};
   blip(ok ? 'ok' : 'bad');
-  if (cfg.tts && !q.audio) say(`Doğru cevap ${LET[c]}: ${q.opts[c]}`, true);
+  host(!ok ? 'none' : !bad && ok > 2 ? 'all' : 'ok', {ans: `${LET[c]}, ${q.opts[c]}`, ok}, 2);
+  if (cfg.tts && !q.audio && !cfg.host) say(`Doğru cevap ${LET[c]}: ${q.opts[c]}`, true);
   sync();
 }
 const matchOver = () => S.qn >= cfg.matchLen || (cfg.mode === 'elim' && S.started >= 2 && alive() <= 1);
@@ -929,7 +1071,8 @@ function endMatch() {
   if (mvp) { recP(mvp.id).w++; addXP(mvp, 100); mvp.jump = 3; }
   recDirty = true; recSave(); syncRec();
   burst(W / 2, B.y + 120, 160); blip('win');
-  if (cfg.ttsThanks || cfg.tts) say((team >= 0 ? `${TEAM[team].n} takım kazandı! ` : '') + (mvp ? `Maçın yıldızı ${speakable(mvp.name)}!` : ''), true);
+  if (mvp) host(team >= 0 ? 'win' : 'winSolo', {team: team >= 0 ? TEAM[team].n : '', name: mvp.name}, 3);
+  if ((cfg.ttsThanks || cfg.tts) && !cfg.host) say((team >= 0 ? `${TEAM[team].n} takım kazandı! ` : '') + (mvp ? `Maçın yıldızı ${speakable(mvp.name)}!` : ''), true);
   sync();
 }
 function newRound() { if (!startVote()) { startMatch(); nextQ(); } }
@@ -948,7 +1091,7 @@ function resetGame(clear) {
   stopClip();
   if (clear) S.players.clear();
   Object.assign(S, {phase: 'lobby', qi: -1, qn: 0, match: 1, q: null, paused: true, t: 0, started: 0, removed: new Set(), team: [0, 0], tx2: [false, false], tx2Next: [false, false],
-    goal: {lvl: 1, c: 0}, likes: 0, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), res: null, coins: 0, throne: null, frz: null, frzNext: null, cat: null});
+    goal: {lvl: 1, c: 0, need: cfg.goal}, likes: 0, likeNeed: cfg.likeGoal, likeLvl: 1, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), res: null, coins: 0, throne: null, frz: null, frzNext: null, cat: null});
   for (const p of S.players.values()) { Object.assign(p, {score: 0, mc: 0, coins: 0, streak: 0, out: false, fall: -1, joker: false, shield: false, ans: -1, pop: 0, played: false}); [p.x, p.y] = home(p); p.tx = p.x; p.ty = p.y; }
   sync();
 }
@@ -1006,7 +1149,7 @@ function update(dt) {
   if (!S.paused && timed && !S.fx.some(f => f.k === 'legend')) {
     const before = Math.ceil(S.t);
     S.t -= dt;
-    if (S.phase === 'question') { if (Math.ceil(S.t) < before && before <= 5 && before > 1 && !au) blip('tick'); if (cfg.bots) runBots(); }
+    if (S.phase === 'question') { if (Math.ceil(S.t) < before && before <= 5 && before > 1 && !au) blip('tick'); if (before === 6 && Math.ceil(S.t) === 5 && !S.q.vote) host('last5'); if (cfg.bots) runBots(); }
     if (S.t <= 0) advance();
   }
   if (cfg.bots) botLife(dt);
@@ -1041,6 +1184,7 @@ function update(dt) {
   S.fx = S.fx.filter(f => f.t < f.d);
   updAmb(dt);
   bgmLevel();
+  hostTick(dt);
 }
 
 /* ---------- çizim ---------- */
@@ -1167,19 +1311,19 @@ function drawTop() {
 }
 function drawGoal() {
   // Sol: hediye hedefi, sağ: beğeni hedefi (eski alt çubukların yerine; TikTok yorumlarının altında kalmaz)
-  const y = GOALY, h = 38, x = 28, w = 420, f = Math.min(1, S.goal.c / cfg.goal);
+  const y = GOALY, h = 38, x = 28, w = 420, f = Math.min(1, S.goal.c / S.goal.need);
   g.fillStyle = 'rgba(6,16,90,.55)'; rr(x, y, w, h, 19);
   if (f > 0) { const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#ff9f1c'); gr.addColorStop(1, '#ffd23f'); g.fillStyle = gr; rr(x, y, Math.max(h, w * f), h, 19); }
   g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x + 19, y + h / 2, 13, 0, 7); g.fill(); g.fillStyle = '#7c2d12'; g.font = `800 15px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', x + 19, y + h / 2 + 1);
   const t = S.sup && S.phase === 'question' ? 'Süper tur: doğru cevap 3x!' : S.supNext ? 'Hedef tamam: sıradaki soru 3x'
-    : `Hediye ${fmt(S.goal.c)} / ${fmt(cfg.goal)} → süper tur 3x${cfg.goalReward ? ' · ' + cfg.goalReward : ''}`;
+    : `Hedef ${S.goal.lvl}: ${fmt(S.goal.c)} / ${fmt(S.goal.need)} jeton → süper tur 3x${cfg.goalReward ? ' · ' + cfg.goalReward : ''}`;
   const T = fit(t, w - 52, 1, 20, 13); g.textAlign = 'center';
   outlined(T.L[0], x + 22 + w / 2, y + h / 2 + 1, '#fff', 'rgba(40,20,0,.6)');
-  const X = x + w + 8, ww = 664 - w - 8, lf = Math.min(1, S.likes / cfg.likeGoal);
+  const X = x + w + 8, ww = 664 - w - 8, lf = Math.min(1, S.likes / S.likeNeed);
   g.fillStyle = 'rgba(6,16,90,.55)'; rr(X, y, ww, h, 19);
   if (lf > 0) { g.fillStyle = '#ff5fa8'; rr(X, y, Math.max(h, ww * lf), h, 19); }
   heartIcon(X + 19, y + h / 2 + 1, 10, '#fff');
-  const T2 = fit(S.lbNext ? 'Beğeni bonusu hazır!' : `${fmt(S.likes)} / ${fmt(cfg.likeGoal)} beğeni`, ww - 46, 1, 20, 12); g.textAlign = 'center';
+  const T2 = fit(S.lbNext ? 'Beğeni bonusu hazır!' : `${fmt(S.likes)} / ${fmt(S.likeNeed)} beğeni`, ww - 46, 1, 20, 12); g.textAlign = 'center';
   outlined(T2.L[0], X + 18 + ww / 2, y + h / 2 + 1, '#fff', 'rgba(80,0,40,.55)');
 }
 function boardFrame() {
@@ -1198,7 +1342,7 @@ function qBoard() {
   if (S.sup && !q.vote) P('Süper tur 3x', '#f59e0b');
   if (S.lb && !q.vote) P('+50 beğeni', '#ec5bb8');
   if (cfg.teams && (S.tx2[0] || S.tx2[1]) && !q.vote) P(`${S.tx2[0] && S.tx2[1] ? 'İki takım' : TEAM[S.tx2[0] ? 0 : 1].n} 2x`, S.tx2[0] ? TEAM[0].c : TEAM[1].c);
-  if (hx === x + 24) { g.fillStyle = '#5b6390'; const T = fit(`Maç ${S.match} · Soru ${S.qn}/${cfg.matchLen}${q.cat ? ' · ' + q.cat : ''}`, w - 190, 1, 21, 15, 700); g.textAlign = 'left'; g.fillText(T.L[0], x + 30, y + 40); }
+  if (hx === x + 24) { g.fillStyle = '#5b6390'; const T = fit(`Maç ${S.match} · Soru ${S.qn}/${cfg.matchLen} · ${q.vote ? 'oylama' : '★'.repeat(q.d || 2) + '☆'.repeat(3 - (q.d || 2))}${q.cat ? ' · ' + q.cat : ''}`, w - 190, 1, 21, 15, 700); g.textAlign = 'left'; g.fillText(T.L[0], x + 30, y + 40); }
   g.textAlign = 'right';
   if (!rv) { const s = Math.ceil(Math.max(0, S.t)); g.fillStyle = s <= 5 ? '#e11d48' : '#141a33'; g.font = `800 30px ${F}`; g.fillText(`${s} sn`, x + w - 30, y + 40); }
   else { g.fillStyle = '#15803d'; g.font = `800 21px ${F}`; g.fillText(q.vote ? `${S.last.ok} oy` : `${S.last.ok} doğru, ${S.last.bad} yanlış`, x + w - 30, y + 40); }
@@ -1319,13 +1463,15 @@ function matchBoard() {
 }
 function drawHint() {
   const y = HY;
+  if (cfg.host && !drawHost()) return; // sunucu konuşuyor
+  const CX = cfg.host ? 400 : CX, MW = cfg.host ? 576 : 664;
   g.textBaseline = 'middle';
   // Hediye, takip ve paylaşım bildirimleri ipucunun yerini kısa süre alır (eskiden TikTok yorumlarının altında kalıyordu)
   const tt = S.toasts[0];
   if (tt) {
     const a = Math.max(0, Math.min(1, (3 - tt.t) * 6, tt.t * 4)), s = RM.matches ? 1 : .9 + .1 * Math.min(1, (3 - tt.t) * 8);
-    const T = fit(tt.text, 600, 1, 23, 15), w = Math.min(664, g.measureText(T.L[0]).width + 48);
-    g.save(); g.globalAlpha = a; g.translate(W / 2, y + 20); g.scale(s, s);
+    const T = fit(tt.text, MW - 60, 1, 23, 15), w = Math.min(MW, g.measureText(T.L[0]).width + 48);
+    g.save(); g.globalAlpha = a; g.translate(CX, y + 20); g.scale(s, s);
     g.fillStyle = 'rgba(6,14,70,.35)'; rr(-w / 2 + 2, -16, w, 40, 20);
     g.fillStyle = tt.col; rr(-w / 2, -20, w, 40, 20); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.roundRect(-w / 2 + 1.5, -18.5, w - 3, 37, 18.5); g.stroke();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(T.L[0], 0, 1);
@@ -1335,7 +1481,7 @@ function drawHint() {
   if (S.phase === 'question' && S.q) {
     const act = S.q.opts.map((_, i) => i).filter(i => !S.removed.has(i)), lbl = S.q.vote ? 'Oy vermek için yaz' : 'Cevap için yorum yaz';
     g.font = `800 21px ${F}`; const lw = g.measureText(lbl).width, w = lw + 34 + act.length * 42;
-    let X = W / 2 - w / 2;
+    let X = CX - w / 2;
     g.fillStyle = '#fff'; rr(X, y, w, 40, 20);
     g.fillStyle = '#141a33'; g.textAlign = 'left'; g.fillText(lbl, X + 18, y + 21);
     X += lw + 28;
@@ -1350,8 +1496,8 @@ function drawHint() {
       `Dünya: ${TH().n} (${S.dim + 1}/${THEMES.length}) · hediye hedefleri yeni dünyayı açar`].filter(Boolean);
     t = cta[Math.floor(S.time / 4) % cta.length];
   }
-  const T = fit(t, 600, 1, 21, 14); const w = Math.min(640, g.measureText(T.L[0]).width + 40);
-  g.fillStyle = b; rr(W / 2 - w / 2, y, w, 40, 20); g.fillStyle = c; g.textAlign = 'center'; g.fillText(T.L[0], W / 2, y + 21);
+  const T = fit(t, MW - 60, 1, 21, 14); const w = Math.min(MW, g.measureText(T.L[0]).width + 40);
+  g.fillStyle = b; rr(CX - w / 2, y, w, 40, 20); g.fillStyle = c; g.textAlign = 'center'; g.fillText(T.L[0], CX, y + 21);
 }
 // Taht figürü; (0,0) koltuğun tabanı. Kart içinde küçültülerek çizilir.
 function drawThroneFig(th) {
@@ -1694,6 +1840,20 @@ function setStatus(state, text, retryAt) {
   if (NET.auto && state === 'ready' && NET.user && ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'connect', username: NET.user}));
   NET.auto = false;
   netBadge();
+  loopNet(state);
+}
+let autoTimer = null;
+function loopNet(state) {
+  if (state === 'online') {
+    if (cfg.autoStart && S.phase === 'lobby' && Q.length && !autoTimer) {
+      banner('Yayın başladı!', `${cfg.title || 'Yarışma'} birazdan başlıyor`, '#16a34a');
+      host('start', {title: cfg.title || 'Yarışma'}, 3);
+      autoTimer = setTimeout(() => { autoTimer = null; if (S.phase === 'lobby') play(); }, 4000);
+    }
+    if (S.autoPaused) { S.autoPaused = false; S.paused = false; if (au) au.play().catch(() => {}); host('resume', {}, 3); sync(); }
+  } else if (/retrying|waiting/.test(state) && cfg.autoPause && S.phase !== 'lobby' && !S.paused) {
+    S.paused = true; S.autoPaused = true; if (au) au.pause(); host('pause', {}, 3); sync();
+  }
 }
 function netBadge() {
   const el = $('net'), bad = /retrying|waiting|error|connecting|off/.test(NET.state) && NET.user;
@@ -1726,20 +1886,22 @@ function syncRec() {
   $('recInfo').textContent = (LOCAL ? 'Kayıtlar bilgisayarındaki kayit.json dosyasında tutulur' : 'Bu önizlemede kayıtlar yalnızca bu tarayıcıda tutulur') + '. Botlar ve deneme izleyicisi sayılmaz.';
 }
 function parseQ(txt) {
-  const out = []; let bad = 0, cat = null;
+  const out = []; let bad = 0, cat = null, catD = 0;
   for (const raw of String(txt).split('\n')) {
     const line = raw.trim(); if (!line) continue;
-    if (line.startsWith('##')) { cat = line.replace(/^#+\s*/, '') || null; continue; }
+    if (line.startsWith('##')) { const [nm, ...rest] = line.replace(/^#+\s*/, '').split('|'); cat = nm.trim() || null; const z = rest.join('|').match(/zorluk\s*=\s*([123])/i); catD = z ? +z[1] : 0; continue; }
     if (line.startsWith('#')) continue;
-    let audio = null;
+    let audio = null, d = 0;
     const parts = line.split('|').map(s => s.trim()).filter(Boolean).filter(s => {
+      const z = s.match(/^zorluk\s*=\s*([123])$/i);
+      if (z) { d = +z[1]; return false; }
       const m = s.match(/^ses\s*=\s*(.+?)(?:@(\d+(?:[.,]\d+)?))?$/i);
       if (m) audio = {file: m[1].trim(), at: m[2] ? parseFloat(m[2].replace(',', '.')) : 0};
       return !m;
     });
     const opts = parts.slice(1), stars = opts.filter(o => o.startsWith('*')).length;
     if (parts.length < 3 || opts.length > 4 || stars !== 1) { bad++; continue; }
-    out.push({q: parts[0], opts: opts.map(o => o.replace(/^\*\s*/, '')), c: opts.findIndex(o => o.startsWith('*')), audio, cat});
+    out.push({q: parts[0], opts: opts.map(o => o.replace(/^\*\s*/, '')), c: opts.findIndex(o => o.startsWith('*')), audio, cat, d: d || catD || 2});
   }
   return {out, bad};
 }
@@ -1747,7 +1909,7 @@ function applyQ() {
   const txt = $('qs').value, {out, bad} = parseQ(txt), cats = new Set(out.map(q => q.cat).filter(Boolean));
   Q = out;
   $('qInfo').textContent = `${out.length} soru, ${cats.size} konu hazır` + (bad ? `, ${bad} satır hatalı (atlandı)` : '');
-  try { localStorage.setItem('quiz-questions-3', txt); } catch { /* depolama kapalı */ }
+  try { localStorage.setItem('quiz-questions-4', txt); } catch { /* depolama kapalı */ }
   S.used.clear(); buildOrder();
   clipStatus();
 }
@@ -1764,6 +1926,12 @@ function readCfg() {
   if (cfg.bgm && !bgm0) audioInit();
   if (!cfg.bgm) bgmStop();
   Object.assign(cfg, {safeT: +$('safeT').value, safeB: +$('safeB').value, safeS: +$('safeS').value});
+  const g0 = cfg.goal, l0 = cfg.likeGoal;
+  Object.assign(cfg, {goalGrow: num('gGrow', 30, 0, 300), likeGrow: num('lGrow', 50, 0, 300), autoStart: $('autoStart').checked, autoPause: $('autoPause').checked,
+    host: $('host').checked, hostVoice: $('hostVoice').checked, hostName: $('hostName').value.trim() || 'Sunucu'});
+  if (S.goal && S.goal.lvl === 1) S.goal.need = cfg.goal;
+  if (S.likeLvl === 1) S.likeNeed = cfg.likeGoal;
+  void g0; void l0;
   $('oT').textContent = cfg.safeT; $('oB').textContent = cfg.safeB; $('oS').textContent = cfg.safeS;
   try { localStorage.setItem('quiz-cfg', JSON.stringify(cfg)); } catch { /* depolama kapalı */ }
 }
@@ -1771,6 +1939,8 @@ function writeCfg() {
   const v = {ttl: cfg.title, dur: cfg.dur, mlen: cfg.matchLen, mode: cfg.mode, dimEvery: cfg.dimEvery, bgmVol: cfg.bgmVol, vol: cfg.vol, gJ: cfg.gJ, gS: cfg.gS, gF: cfg.gF, gH: cfg.gH, gT: cfg.gT, gL: cfg.gL,
     rate: cfg.teamRate, goal: cfg.goal, goalR: cfg.goalReward, likeG: cfg.likeGoal, folP: cfg.followPts};
   for (const [id, x] of Object.entries(v)) $(id).value = x;
+  $('gGrow').value = cfg.goalGrow; $('lGrow').value = cfg.likeGrow; $('hostName').value = cfg.hostName || 'Sunucu';
+  for (const id of ['autoStart', 'autoPause', 'host', 'hostVoice']) $(id).checked = cfg[id] !== false;
   for (const id of ['safeT', 'safeB', 'safeS']) { $(id).value = cfg[id] || 0; $('o' + id.slice(-1)).textContent = cfg[id] || 0; }
   const c = {teams: cfg.teams, rounds: cfg.rounds, vote: cfg.vote, auto: cfg.auto, shuf: cfg.shuf, bots: cfg.bots, autoDim: cfg.autoDim, comeback: cfg.comeback, sfx: cfg.sfx, bgm: cfg.bgm, tts: cfg.tts, ttsT: cfg.ttsThanks, safe: cfg.safe !== false};
   for (const [id, x] of Object.entries(c)) $(id).checked = x;
@@ -1844,6 +2014,8 @@ $('bDisc').onclick = () => {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'disconnect'}));
   netBadge();
 };
+$('bHost').onclick = () => { audioInit(); const h0 = cfg.host; cfg.host = true; host('demo', {host: cfg.hostName || 'Sunucu'}, 3); cfg.host = h0 || cfg.host; };
+$('unlock').onclick = () => { audioInit(); $('unlock').hidden = true; };
 $('bSafe0').onclick = () => { for (const id of ['safeT', 'safeB', 'safeS']) $(id).value = 0; readCfg(); };
 cv.addEventListener('pointerdown', e => {
   audioInit();
@@ -1874,7 +2046,12 @@ function start(d) {
   writeCfg();
   if (NET.user) $('uname').value = '@' + NET.user;
   let stored = null;
-  try { stored = localStorage.getItem('quiz-questions-3'); } catch { stored = null; }
+  try {
+    const strip = t => String(t).replace(/\s*\|\s*zorluk\s*=\s*\d/g, '').trim();
+    stored = localStorage.getItem('quiz-questions-4');
+    const old = localStorage.getItem('quiz-questions-3');
+    if (!stored && old && strip(old) !== strip(SETS.hepsi)) stored = old;
+  } catch { stored = null; }
   $('qs').value = d.qtext || stored || SETS.hepsi;
   applyQ();
   if (Number.isInteger(d.dim) && d.dim >= 0 && d.dim < THEMES.length) S.dim = d.dim;
@@ -1882,7 +2059,7 @@ function start(d) {
   for (const o of d.pl || []) { const p = join({id: o.id, name: o.name, bot: o.bot}); Object.assign(p, {score: o.score, streak: o.streak, out: o.out, team: o.team || 0, coins: o.coins || 0}); if (o.out) p.fall = 1; if (o.bot) botN++; }
   if (location.hash === '#yayin') stream(true);
   sync(); syncRec(); recLoad();
-  setInterval(() => { syncLB(); syncRec(); netBadge(); }, 1000); setInterval(recSave, 8000);
+  setInterval(() => { syncLB(); syncRec(); netBadge(); $('unlock').hidden = !LOCAL || (ac && ac.state === 'running'); }, 1000); setInterval(recSave, 8000);
   addEventListener('pagehide', () => { recSave(); });
   resize(); requestAnimationFrame(frame);
   wsOpen();

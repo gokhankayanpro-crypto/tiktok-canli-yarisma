@@ -68,6 +68,27 @@ Yayına çıkmadan önce **10 bot izleyici ekle** ve hediye düğmeleriyle her �
 
 **TikTok'un üstüne çizdikleri:** TikTok, izleyicinin ekranında üst banda (yayıncı adı, izleyici sayısı), sol alta (yorumlar) ve en alta (yorum/hediye çubuğu) kendi arayüzünü koyar. Oyun buna göre düzenlendi: takım puanları, hediye ve beğeni hedefleri, soru kartı ve sahne (cevap alanları tek sırada) yorum bandının üstünde biter. Yorumların sağında kalan şeritte taht kartı, dönen hediye gücü kartı ve henüz cevap vermeyenlerin beklediği alan durur; karakterler sahneye giderken yorumların üstünden geçmez. Kalabalıkta her alanda sınırlı sayıda karakter görünür, fazlası "+N kişi" yazar; isim etiketleri birbirine binmez ve yorum yazan izleyicinin karakteri birkaç saniye etiketiyle öne çıkar. Panelde **TikTok arayüzünü göster** işaretliyken bu alanlar oyunun üstünde koyu kutular olarak görünür. Bu kılavuz yaklaşıktır ve **Yayın görünümü**'nde hiç çizilmez, yani yayına çıkmaz.
 
+## Kesintisiz döngü
+
+- **Kendiliğinden başlar:** TikTok yayını açılıp bağlantı kurulunca yarışma birkaç saniye içinde kendiliğinden başlar.
+- **Durmadan döner:** Maçlar oylama → maç → final → kutlama sırasıyla, sen kapatana kadar sürer.
+- **Kopunca bekler:** Bağlantı koparsa ya da yayın biterse oyun duraklar; bağlantı geri gelince kaldığı yerden devam eder.
+- **Hedefler büyür:** Her tamamlanan hediye hedefi bir sonrakini yaklaşık %30 büyütür (300 → 400 → 500 → 650 → 850…). Beğeni hedefi %50 büyür (200 → 300 → 450 → 700…). Katsayılar panelden değişir.
+- **Sorular kolaydan zora:** Sorular rastgele ve tekrarsız gelir. Her maç kolay sorularla başlar, ortası orta, sonu zor; final her zaman zor sorudur. Zor soru daha çok puan verir (kolay 100, orta 125, zor 150 taban). Bütün sorular sorulunca liste baştan karışır.
+- **Ses kilidi:** Tarayıcılar ilk tıklamadan önce ses çalmaya izin vermez. Oyunu açınca sol alttaki sarı "Ses kapalı" düğmesine bir kez tıkla.
+
+## Sanal sunucu
+
+Ekranda mikrofonlu bir sunucu karakteri var. Yaptıkları:
+
+- Maçı ve soruları duyurur.
+- Son 5 saniyeyi haber verir, doğru cevabı açıklar.
+- Hediyelere ve takiplere adıyla teşekkür eder.
+- Serileri, liderliğin değişmesini, tahtın el değiştirmesini, buz bombasını, meteoru, hedefleri ve kazananı coşkuyla anlatır.
+- Ortalık sessizleşince izleyiciyi takım seçmeye, beğenmeye ve takip etmeye çağırır.
+
+Bilgisayarda Türkçe ses varsa konuşmalarını sesli de söyler. Panelin **Sunucu** bölümünden adını değiştirebilir, sesini ya da kendisini kapatabilirsin.
+
 ## Bağlantı kopunca
 
 - **Kopma:** TikTok bağlantısı koparsa sunucu kendiliğinden yeniden bağlanır. Önce 2, sonra 4, 8, 16, 32 saniye bekler; sonrasında dakikada bir dener ve vazgeçmez.
@@ -100,7 +121,7 @@ Hazır sette 106 soru ve 7 konu var:
 Yazım kuralları:
 
 ```
-## Konu adı
+## Konu adı | zorluk=2
 Soru | şık | *doğru şık | şık
 Bu şarkının adı ne? | Şımarık | *Kuzu Kuzu | Dudu | ses=kuzu-kuzu.mp3@30
 ```
