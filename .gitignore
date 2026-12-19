@@ -7,3 +7,6 @@ kayit.json.tmp
 .DS_Store
 claude-anahtar.txt
 ses-modeli/
+elevenlabs-anahtar.txt
+elevenlabs-ayar.json
+ses-onbellek/

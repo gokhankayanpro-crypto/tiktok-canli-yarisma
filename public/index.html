@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canlı bilgi yarışması</title>
-<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve Claude ile konuşan, oyunun kendi Türkçe sesiyle okuyan, konuşurken müziği kısan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
+<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve Claude ile konuşan, yerine göre heyecanlı, gerilimli, sakin ya da alaycı tonda sunan, oyunun kendi Türkçe sesiyle okuyan, konuşurken müziği kısan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -34,6 +34,7 @@ h2{font:700 21px/1.2 'Baloo 2',Nunito,sans-serif;margin:0 0 4px}
 h3{font:700 17px/1.2 'Baloo 2',Nunito,sans-serif;margin:14px 0 0}
 .card p{margin:4px 0 0;color:var(--mut)}
 .hint{font-size:14px;color:var(--mut)}
+.recRow{border-top:1px solid var(--fld);padding-top:10px;margin-top:10px}.recRow p{margin:0;font-size:15px;line-height:1.45}.recRow .row{margin-top:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;align-items:end}
 button{min-height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--fld);color:var(--ink);font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
@@ -143,15 +144,41 @@ body.stream #exit{display:block}
     <label class="chk"><input id="host" type="checkbox" checked> Sunucu konuşsun</label>
     <label class="chk"><input id="hostVoice" type="checkbox" checked> Sesli konuşsun</label>
     <label class="chk"><input id="hostAI" type="checkbox" checked> Yapay zekâ ile konuşsun (Claude)</label>
+    <label class="chk"><input id="hostMood" type="checkbox" checked> Duygulu sunum</label>
+    <label class="chk"><input id="hostSass" type="checkbox" checked> Alaycı espriler</label>
    </div>
+   <p class="hint">Duygulu sunum: sunucu finalde ve hediyede coşar, cevabı açıklamadan önce gerilim yapar, kural anlatırken sakinleşir, kimse bilemeyince tatlı tatlı iğneler. Alaycı espriler hediye gönderen ya da takip eden birine asla yönelmez.</p>
    <p class="hint" id="aiInfo">Yapay zekâ yalnızca oyun bilgisayarında, npm start ile açılınca çalışır. Bu önizlemede sunucu hazır cümlelerle konuşur.</p>
    <p class="hint" id="voiceInfo"></p>
    <div class="grid">
     <label>Sunucunun adı<input id="hostName" value="Sunucu" maxlength="16" autocomplete="off"></label>
     <label>Sunucunun sesi<select id="voice"><option value="">Otomatik</option></select></label>
     <label>Oyunun kendi sesi<select id="ownVoice" disabled><option value="fahrettin">Fahrettin (kalın erkek)</option><option value="fettah">Fettah (ince)</option><option value="dfki">dfki (kalın erkek, yalnızca ticari olmayan kullanım)</option></select></label>
+    <label>Duygu şiddeti<input id="moodAmt" type="range" min="0" max="150" value="100"></label>
     <button id="bHost" type="button">Sunucuyu dene</button>
    </div>
+  </section>
+
+  <section class="card" id="elCard">
+   <h2>Kendi sesim (ElevenLabs)</h2>
+   <p>Sesini bir kez kaydedersin, ElevenLabs onu kopyalar ve sunucu her cümleyi senin sesinle, duyguyla söyler. İzleyici adları ve yapay zekânın cümleleri de buna dahil. Ücretli bir servistir; ses kopyalama ücretli bir ElevenLabs paketi ister.</p>
+   <p class="hint" id="elInfo">Bu bölüm yalnızca oyun bilgisayarında, npm start ile açılınca çalışır.</p>
+   <div class="grid">
+    <label>ElevenLabs API anahtarı<input id="elKey" type="password" autocomplete="off" placeholder="sk_…"></label>
+    <button id="bElKey" type="button">Anahtarı kaydet</button>
+    <label>Ses<select id="elVoice" disabled><option value="">Henüz ses yok</option></select></label>
+    <label>Model<select id="elModel"><option value="eleven_v3">Eleven v3 (en duygulu)</option><option value="eleven_flash_v2_5">Flash v2.5 (en hızlı, en ucuz)</option><option value="eleven_multilingual_v2">Multilingual v2 (dengeli)</option></select></label>
+   </div>
+   <h2 style="margin-top:18px">Sesimi kopyala</h2>
+   <p class="hint">Sessiz bir odada, mikrofona bir karış mesafede oku. Her metni o duyguyla, sunucu gibi oku: kopya ses senin heyecanını, gerilimini ve alayını buradan öğrenir. Toplam 1–2 dakika yeter. Kayıt sırasında oyunun müziği susar. Yalnızca kendi sesini kopyala.</p>
+   <div id="recList"></div>
+   <div class="grid">
+    <label>Sesin adı<input id="cloneName" value="Benim sesim" maxlength="40" autocomplete="off"></label>
+    <label>Ya da hazır kayıt yükle<input id="cloneFiles" type="file" accept="audio/*" multiple></label>
+    <label class="chk"><input id="cloneDenoise" type="checkbox" checked> Arka plan gürültüsünü temizle</label>
+    <button id="bClone" type="button">Kopya sesimi oluştur</button>
+   </div>
+   <p class="hint" id="cloneInfo"></p>
   </section>
 
   <section class="card">
@@ -435,7 +462,7 @@ const SETS = {hepsi: MUSQ + '\n' + GENQ, muzik: MUSQ, genel: GENQ};
 
 const cfg = {title: 'Şarkı tahmin yarışması', dur: 20, matchLen: 10, mode: 'points', teams: true, rounds: true, vote: true, auto: true, shuf: true, bots: true,
   autoDim: false, dimEvery: 2, comeback: true, sfx: true, bgm: true, bgmVol: 35, vol: 80, tts: false, ttsThanks: true,
-  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 200, followPts: 100, goalGrow: 30, likeGrow: 50, autoStart: true, autoPause: true, host: true, hostVoice: true, hostAI: true, voice: '', hostName: 'Sunucu', safeT: 0, safeB: 0, safeS: 0, safe: true};
+  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 200, followPts: 100, goalGrow: 30, likeGrow: 50, autoStart: true, autoPause: true, host: true, hostVoice: true, hostAI: true, hostMood: true, hostSass: true, moodAmt: 100, voice: '', hostName: 'Sunucu', safeT: 0, safeB: 0, safeS: 0, safe: true};
 const S = {phase: 'lobby', qi: -1, qn: 0, match: 1, order: [], used: new Set(), cat: null, t: 0, paused: true, q: null, removed: new Set(), players: new Map(),
   toasts: [], fl: [], parts: [], banners: [], fx: [], amb: [], time: 0, started: 0, last: {ok: 0, bad: 0}, team: [0, 0], tx2: [false, false], tx2Next: [false, false],
   goal: {lvl: 1, c: 0, need: 300}, likes: 0, likeNeed: 200, likeLvl: 1, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), frz: null, frzNext: null, autoPaused: false,
@@ -563,8 +590,9 @@ function bgmStart() {
 function bgmStop() { clearInterval(BGM.timer); BGM.timer = null; if (BGM.gain) { BGM.gain.disconnect(); BGM.gain = null; } }
 function bgmLevel() {
   // Konuşma bittiği hâlde olay gelmezse (bazı tarayıcılarda) 1 sn sonra kendimiz bitiririz
-  if (TALK.on && !ownAudio && SY && !SY.speaking && !SY.pending && performance.now() - TALK.since > 1000) TALK.on = false;
-  const duck = TALK.on ? .18 : 1;
+  // Duygulu konuşmada parçalar arasında duraklama olur; o yüzden zincirde daha uzun beklenir
+  if (TALK.on && !ownAudio && SY && !SY.speaking && !SY.pending && performance.now() - TALK.since > (TALK.chain ? 2500 : 1000)) { TALK.on = false; if (TALK.chain) { sayId++; TALK.chain = 0; } }
+  const duck = TALK.rec ? 0 : TALK.on ? .18 : 1; // kayıt sırasında müzik tamamen susar
   if (au) { const cv0 = cfg.vol / 100 * (TALK.on ? .3 : 1); if (Math.abs(au.volume - cv0) > .01) au.volume = cv0; }
   if (!BGM.gain) return;
   const v = cfg.bgm && !(au && !au.paused) ? cfg.bgmVol / 100 * .22 * duck : 0;
@@ -579,12 +607,15 @@ function pickVoice() {
   // Erkek ve insana en yakın: Edge'in "Ahmet Online (Natural)" sesi; sonra diğer doğal sesler
   const human = tr.find(v => /ahmet/i.test(v.name) && rank(v) === 0) || null;
   trVoice = tr.find(v => v.name === cfg.voice) || human || tr[0] || null;
-  const sel = $('voice'), keep = cfg.voice, own = LOCAL && NET.tts;
-  const opts = [['', human ? `Otomatik: ${human.name.replace(/^Microsoft /, '').replace(/ - .*$/, '')} (en insana yakın)` : own ? 'Otomatik: oyunun kendi sesi' : tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...(own ? [['__oyun', `Oyunun kendi sesi (${NET.ttsVoice || 'Türkçe'})`]] : []), ...tr.map(v => [v.name, 'Tarayıcı: ' + v.name])];
+  const sel = $('voice'), keep = cfg.voice, own = LOCAL && NET.tts, elOk = LOCAL && NET.el && NET.el.ready;
+  const elName = elOk ? ((NET.el.voices || []).find(v => v.id === NET.el.voice) || {}).name || 'kendi sesin' : '';
+  const opts = [['', elOk ? `Otomatik: kendi sesin (${elName})` : human ? `Otomatik: ${human.name.replace(/^Microsoft /, '').replace(/ - .*$/, '')} (en insana yakın)` : own ? 'Otomatik: oyunun kendi sesi' : tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'],
+    ...(elOk || keep === '__el' ? [['__el', `Kendi sesim (${elName || 'ElevenLabs, hazır değil'})`]] : []), ...(own ? [['__oyun', `Oyunun kendi sesi (${NET.ttsVoice || 'Türkçe'})`]] : []), ...tr.map(v => [v.name, 'Tarayıcı: ' + v.name])];
   sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
   sel.value = opts.some(o => o[0] === keep) ? keep : '';
   const lic = LOCAL && NET.ttsKey === 'dfki' ? ' Uyarı: dfki sesinin lisansı (CC BY-NC-SA) ticari kullanıma izin vermez; hediye geliri olan yayında kullanma.' : '';
-  const msg = useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}).${lic} Tarayıcıdan bağımsızdır. Daha insana yakın bir erkek sesi için oyunu Microsoft Edge ile aç: Edge'in "Ahmet" sesi kendiliğinden seçilir.`
+  const msg = useElVoice() ? `Ses: kendi sesin (${elName}, ElevenLabs). Bir cümle gelmezse o cümle oyunun kendi sesiyle söylenir.`
+    : useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}).${lic} Tarayıcıdan bağımsızdır. Daha insana yakın bir erkek sesi için oyunu Microsoft Edge ile aç: Edge'in "Ahmet" sesi kendiliğinden seçilir.`
     : human && trVoice === human ? `Ses: ${human.name}. Ücretsiz seslerin içinde insana en yakın Türkçe erkek sesi.`
     : LOCAL && NET.ttsWhy && !NET.tts && !trVoice ? `Oyunun sesi henüz hazır değil: ${NET.ttsWhy}`
     : !trVoice ? 'Bu tarayıcıda Türkçe ses yok, sunucu sessiz kalır. Oyunu Microsoft Edge ile aç: Edge\'in ücretsiz doğal Türkçe sesleri (Emel, Ahmet) kendiliğinden seçilir.'
@@ -593,31 +624,102 @@ function pickVoice() {
   $('ttsInfo').textContent = msg + ' Sunucu konuşurken müzik kısılır, susunca normale döner.';
 }
 const speakable = n => String(n).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim() || 'izleyici';
-const TALK = {on: false, since: 0};
+const TALK = {on: false, since: 0, chain: 0, mood: '', segs: null, rec: false};
+/* ---------- duygulu konuşma ---------- */
+// Cümleler ton etiketleriyle parçalara bölünür: [heyecan] [gerilim] [sakin] [alay] [sicak]. Üç nokta (...) dramatik duraklamadır.
+// s: hız, p0 → p1: ses perdesi (parça boyunca kayar: heyecanda yükselir, alayda düşer), g: ses seviyesi,
+// gap: parçadan sonraki duraklama (ms), c: konuşma balonunun rengi
+const MOODS = {
+  normal:  {s: 1.03, p0: 1,    p1: 1,    g: .92, gap: 260, c: '#7c3aed'},
+  heyecan: {s: 1.15, p0: 1.04, p1: 1.10, g: 1,   gap: 180, c: '#f97316'},
+  gerilim: {s: .82,  p0: .95,  p1: .93,  g: .82, gap: 700, c: '#e11d48'},
+  sakin:   {s: .92,  p0: .98,  p1: .96,  g: .85, gap: 320, c: '#0ea5e9'},
+  alay:    {s: .87,  p0: .98,  p1: .91,  g: .88, gap: 420, c: '#16a34a'},
+  sicak:   {s: .99,  p0: 1.02, p1: 1.03, g: .92, gap: 260, c: '#ec4899'}
+};
+const TAG = /\[[^\]\n]{1,12}\]/g;
+const plainLine = t => String(t).replace(TAG, ' ').replace(/\s+/g, ' ').trim();
+const moodKey = k => { k = String(k).toLocaleLowerCase('tr').replace(/ı/g, 'i'); if (k === 'alay' && cfg.hostSass === false) k = 'sakin'; return MOODS[k] ? k : ''; };
+// Metni parçalara ayırır: [{t, m, pause}]. Duygulu sunum kapalıysa tek, düz bir parça döner.
+function moodSegs(text, def) {
+  if (cfg.hostMood === false) { const t = plainLine(text); return t ? [{t, m: 'normal', pause: 0}] : []; }
+  const out = []; let m = moodKey(def || '') || 'normal';
+  for (const part of String(text).split(/(\[[^\]\n]{1,12}\])/)) {
+    if (/^\[[^\]]+\]$/.test(part)) { m = moodKey(part.slice(1, -1)) || m; continue; } // bilinmeyen etiket okunmaz
+    const bits = part.split(/(?:\.\.\.|…)+/);
+    bits.forEach((b, i) => {
+      let t = b.replace(/\s+/g, ' ').trim();
+      if (!/[\p{L}\p{N}]/u.test(t)) return;
+      const dots = i < bits.length - 1, last = out[out.length - 1];
+      if (dots) t += '...';
+      if (last && last.m === m && !last.dots) { last.t += ' ' + t; last.dots = dots; } else out.push({t, m, dots});
+    });
+  }
+  out.forEach((x, i) => { x.pause = i === out.length - 1 ? 0 : x.dots ? MOODS[x.m].gap + 200 : Math.round(MOODS[x.m].gap * .5); });
+  return out;
+}
+// Duygu şiddeti: %0 düz okur, %100 varsayılan, %150 abartılı
+function prosody(m) {
+  const M = MOODS[m] || MOODS.normal, k = cfg.hostMood === false ? 0 : Math.max(0, Math.min(1.5, (cfg.moodAmt ?? 100) / 100)), f = v => 1 + (v - 1) * k;
+  return {s: f(M.s), p0: f(M.p0), p1: f(M.p1), g: 1 - (1 - M.g) * Math.min(1, k)};
+}
+// Şu an konuşulan parçanın tonu (balon rengi ve ağız için)
+function talkMood() {
+  if (ownAudio && TALK.segs && ownAudio.duration > 0) {
+    let t = ownAudio.currentTime / ownAudio.duration * TALK.segs.reduce((n, x) => n + x.est, 0);
+    for (const x of TALK.segs) if ((t -= x.est) < 0) return x.m;
+  }
+  return TALK.on ? TALK.mood : HOST.cur ? HOST.cur.mood || 'normal' : 'normal';
+}
 // Oyunun kendi sesi: oyun bilgisayarındaki sunucu cümleyi Türkçe sese çevirir, tarayıcı çalar
 const humanVoice = () => SY ? SY.getVoices().find(v => /^tr([-_]|$)/i.test(v.lang) && /ahmet/i.test(v.name) && /natural|online|neural/i.test(v.name)) : null;
-const useOwnVoice = () => LOCAL && NET.tts && (cfg.voice === '__oyun' || (!cfg.voice && !humanVoice()));
-let ownAudio = null;
-function sayOwn(t, now) {
+// Kendi sesin (ElevenLabs) hazırsa Otomatik onu seçer; hazır değilse sıradaki en iyi sese düşülür
+const useElVoice = () => LOCAL && NET.el && NET.el.ready && (cfg.voice === '__el' || !cfg.voice);
+const useOwnVoice = () => LOCAL && NET.tts && (cfg.voice === '__oyun' || ((!cfg.voice || cfg.voice === '__el') && !humanVoice()));
+let ownAudio = null, sayId = 0;
+function hush() { sayId++; TALK.chain = 0; TALK.segs = null; if (ownAudio) { ownAudio.pause(); ownAudio = null; } if (SY) SY.cancel(); }
+function sayOwn(segs, now, el) {
   if (!now && TALK.on) return;
-  if (ownAudio) { ownAudio.pause(); ownAudio = null; }
-  if (SY) SY.cancel();
-  const a = new Audio('api/ses?t=' + encodeURIComponent(t));
-  ownAudio = a; TALK.on = true; TALK.since = performance.now();
-  const done = () => { if (ownAudio === a) { ownAudio = null; TALK.on = false; } };
-  a.onended = done; a.onerror = done;
-  a.play().catch(done);
+  hush();
+  const r = v => Math.round(v * 1000) / 1000, k = cfg.hostMood === false ? 0 : Math.max(0, Math.min(1.5, (cfg.moodAmt ?? 100) / 100));
+  const arr = segs.map(x => { const P = prosody(x.m); return {t: x.t, m: x.m, s: r(P.s), p0: r(P.p0), p1: r(P.p1), g: r(P.g), pause: x.pause}; });
+  // el: kendi sesin; sunucu olmazsa oyunun kendi sesine düşer
+  const a = new Audio('api/ses?' + (el ? `e=1&k=${r(k)}&` : '') + 's=' + encodeURIComponent(JSON.stringify(arr)));
+  ownAudio = a; TALK.on = true; TALK.since = performance.now(); TALK.mood = segs[0].m;
+  TALK.segs = segs.map((x, i) => ({m: x.m, est: x.t.length / (14 * arr[i].s) + x.pause / 1000}));
+  const done = () => { if (ownAudio === a) { ownAudio = null; TALK.on = false; TALK.segs = null; return true; } };
+  a.onended = done;
+  a.onerror = () => { if (done() && el && SY && trVoice) sayWeb(segs, true); }; // hiç ses gelmezse tarayıcı sesi
+  a.play().catch(a.onerror);
 }
-function say(t, now) {
-  if (useOwnVoice()) return sayOwn(t, now);
+// Tarayıcı sesi (Edge'in Ahmet sesi gibi): parçalar sırayla, her biri kendi hız, perde ve ses seviyesiyle okunur
+function sayWeb(segs, now) {
+  if (!now && (SY.pending || SY.speaking || TALK.chain)) return;
+  hush();
+  const id = sayId; let i = 0;
+  TALK.chain = 1; TALK.on = true; TALK.since = performance.now(); // müzik konuşma başlamadan kısılmaya başlasın
+  const next = () => {
+    if (id !== sayId) return;
+    if (i >= segs.length) { TALK.chain = 0; TALK.on = false; return; }
+    const x = segs[i++], P = prosody(x.m), u = new SpeechSynthesisUtterance(x.t);
+    let fired = false;
+    u.voice = trVoice; u.lang = trVoice.lang; u.rate = P.s; u.volume = Math.min(1, P.g);
+    u.pitch = Math.max(0, Math.min(2, 1 + ((P.p0 + P.p1) / 2 - 1) * 2));
+    u.onstart = () => { if (id === sayId) { TALK.on = true; TALK.since = performance.now(); TALK.mood = x.m; } };
+    u.onend = u.onerror = () => { if (fired || id !== sayId) return; fired = true; TALK.since = performance.now(); setTimeout(next, x.pause); };
+    TALK.mood = x.m; TALK.since = performance.now();
+    SY.speak(u);
+  };
+  next();
+}
+function say(t, now, mood) {
+  if (TALK.rec) return; // ses kaydı sürerken sunucu susar
+  const segs = moodSegs(String(t).replace(/\p{Extended_Pictographic}/gu, ''), mood);
+  if (!segs.length) return;
+  if (useElVoice()) return sayOwn(segs, now, true);
+  if (useOwnVoice()) return sayOwn(segs, now);
   if (!SY || !trVoice) return;
-  if (!now && (SY.pending || SY.speaking)) return;
-  const u = new SpeechSynthesisUtterance(t); u.voice = trVoice; u.lang = trVoice.lang; u.rate = 1.05;
-  u.onstart = () => { TALK.on = true; TALK.since = performance.now(); };
-  u.onend = u.onerror = () => { TALK.on = false; };
-  if (now) SY.cancel();
-  TALK.on = true; TALK.since = performance.now(); // müzik konuşma başlamadan kısılmaya başlasın
-  SY.speak(u);
+  sayWeb(segs, now);
 }
 function readQ() {
   if (!cfg.tts || !S.q || S.q.audio) return;
@@ -840,42 +942,49 @@ function switchDim(i) {
 }
 
 /* ---------- sanal sunucu ---------- */
+// Hazır cümleler. Köşeli parantezdeki etiket o parçanın ses tonudur; üç nokta dramatik duraklamadır.
+// [alay] içeren cümleler "Alaycı espriler" kapalıyken seçilmez. Etiketsiz cümle MOOD_OF'taki tonla okunur.
 const LINES = {
-  start: ['Hoş geldiniz! {title} başlıyor! Cevap için yoruma harf yazmanız yeterli.', 'Merhaba merhaba! Yarışma başlıyor, takımınızı seçin: kırmızı mı mavi mi?'],
-  match: ['{n}. maç başlıyor! Kolay sorularla ısınalım.', 'Yeni maç, yeni şans! {n}. maç başladı.', 'Takımlar hazır mı? {n}. maç başlıyor!'],
-  q: ['Soru geliyor!', 'Bakalım bunu kim bilecek?', 'Hazır mısınız? Yeni soru!', 'Dikkat, süre başladı!', 'Bu soru biraz düşündürecek.'],
-  q3: ['Zor soru geliyor, dikkat!', 'Bunu bilen gerçekten usta!', 'Şimdi işler ciddileşiyor, zor soru!'],
-  hiz: ['Hız turu! İlk bilen üç kişi bonus kapar, çabuk olun!', 'Hızlı parmaklar, şimdi sıra sizde!'],
-  takim: ['Takım turu! Takımınızın çoğunluğu aynı cevabı yazmalı, anlaşın!', 'Takım ruhu zamanı! Çoğunluk doğruysa herkes kazanır.'],
-  final: ['Final sorusu! Üç kat puan, yanlış cevap puan götürür!', 'Ve final! Kazanan bu soruyla belli olacak!'],
-  sup: ['Süper tur! Bu soruda doğru cevap üç kat puan!'],
-  last5: ['Son beş saniye!', 'Acele edin, süre bitiyor!', 'Beş, dört, üç...'],
-  ok: ['Doğru cevap {ans}! {ok} kişi bildi, harikasınız!', 'Evet, cevap {ans}! Bilenlere tebrikler!', '{ans} şıkkı doğru! {ok} kişi puanları kaptı.'],
-  all: ['Herkes bildi, bu kolaydı!', 'Tam isabet, kimse şaşmadı!'],
-  none: ['Kimse bilemedi! Doğru cevap {ans}. Zor soruydu.', 'Vay, hepiniz yanıldınız! Cevap {ans} idi.'],
-  streak: ['{name} durdurulamıyor, üst üste {n} doğru!', '{name} alev aldı! {n} seri!'],
-  gift: ['{name}, teşekkürler!', '{name} sağ ol, {team} takıma güç geldi!', 'Teşekkürler {name}!'],
-  big: ['Vay be {name}! Muhteşem bir hediye!', '{name} sahneyi salladı! Teşekkürler!'],
-  legend: ['Efsane! {name} ekranı ele geçirdi! Boyut atlıyoruz!'],
-  throne: ['Taht el değiştirdi! Yeni hükümdar {name}!', '{name} tahta oturdu! Yayının en büyük destekçisi!'],
-  freeze: ['Buz bombası! {team} takım buz kesti!', 'Brr! {team} takım beş saniye donuk!'],
-  bolt: ['Yıldırım düştü, bir yanlış şık gitti!'],
-  meteor: ['Meteor! {team} takımın puanı bu soruda iki kat!'],
-  goal: ['Hediye hedefi tamam! Sıradaki soru süper tur! Yeni hedef {goal} jeton.', 'Başardınız! Süper tur geliyor. Sıradaki hedef {goal} jeton.'],
-  likeGoal: ['Beğeniler doldu! Sıradaki soruda doğru bilene artı elli! Yeni hedef {goal} beğeni.'],
-  follow: ['{name} aramıza katıldı, takip için teşekkürler!', 'Hoş geldin {name}, takip için sağ ol!'],
-  lead: ['{team} takım öne geçti!', 'Liderlik değişti, şimdi {team} takım önde!'],
-  win: ['{team} takım kazandı! Maçın yıldızı {name}!', 'Ve kazanan {team} takım! Tebrikler, maçın yıldızı {name}!'],
-  winSolo: ['Maçın yıldızı {name}! Tebrikler!'],
-  vote: ['Sıradaki konuyu siz seçin! Harfinizi yazın.', 'Oylama zamanı! Hangi konu gelsin?'],
-  voted: ['Kararınız: {cat}! Hadi başlayalım.'],
-  dim: ['Boyut atlıyoruz! {world} dünyasına hoş geldiniz!'],
-  pause: ['Bağlantı koptu, birazdan devam ediyoruz!'],
-  resume: ['Geri döndük! Kaldığımız yerden devam!'],
-  idle: ['Takımını seçmeyen kaldı mı? Kırmızı ya da mavi yazın!', 'Ekrana dokunun, beğeni çubuğunu birlikte dolduralım!', 'Yeni gelenler hoş geldiniz! Cevap için yoruma harf yazmanız yeterli.',
-    'Yayının en büyük destekçisi tahta oturuyor, unutmayın!', 'Takip eden herkese bonus puan var!', '{lead} takım önde, {trail} takım yetişebilecek mi?'],
-  demo: ['Merhaba! Ben {host}, bu akşamki sunucunuzum. Hazırsanız başlayalım!']
+  start: ['[heyecan] Hoş geldiniz! {title} başlıyor! [sakin] Cevap için yoruma harf yazmanız yeterli.', '[heyecan] Merhaba merhaba! Yarışma başlıyor! [sakin] Takımınızı seçin: kırmızı mı, mavi mi?'],
+  match: ['[heyecan] {n}. maç başlıyor! [sakin] Kolay sorularla ısınalım.', '[heyecan] Yeni maç, yeni şans! {n}. maç başladı!', '[gerilim] Takımlar hazır mı... [heyecan] {n}. maç başlıyor!'],
+  q: ['Soru geliyor!', 'Bakalım bunu kim bilecek?', '[heyecan] Hazır mısınız? Yeni soru!', '[heyecan] Dikkat, süre başladı!', '[alay] Bu soru... biraz düşündürecek.'],
+  q3: ['[gerilim] Zor soru geliyor... dikkat!', '[gerilim] Bunu bilen... gerçekten usta!', '[gerilim] Şimdi işler... ciddileşiyor. [heyecan] Zor soru!'],
+  hiz: ['[heyecan] Hız turu! İlk bilen üç kişi bonus kapar, çabuk olun!', '[heyecan] Hızlı parmaklar, şimdi sıra sizde!'],
+  takim: ['[heyecan] Takım turu! [sakin] Takımınızın çoğunluğu aynı cevabı yazmalı, anlaşın.', '[heyecan] Takım ruhu zamanı! [sakin] Çoğunluk doğruysa herkes kazanır.'],
+  final: ['[gerilim] Ve geldik... final sorusuna. [heyecan] Üç kat puan, yanlış cevap puan götürür!', '[gerilim] Final... [heyecan] Kazanan bu soruyla belli olacak!'],
+  sup: ['[heyecan] Süper tur! Bu soruda doğru cevap üç kat puan!'],
+  last5: ['[heyecan] Son beş saniye!', '[heyecan] Acele edin, süre bitiyor!', '[heyecan] Beş, dört, üç!'],
+  ok: ['[gerilim] Ve doğru cevap... [heyecan] {ans}! {ok} kişi bildi, harikasınız!', '[gerilim] Cevap... [heyecan] {ans}! Bilenlere tebrikler!', '[heyecan] {ans} doğru! {ok} kişi puanları kaptı.'],
+  all: ['[alay] Herkes bildi... Bu kadar kolay soruyu kim yazdı acaba? [heyecan] Tebrikler!', '[heyecan] Tam isabet, kimse şaşmadı!', '[alay] Hepiniz bildiniz. Peki ben... neden buradayım?'],
+  none: ['[alay] Kimse bilemedi... Gerçekten mi? [sakin] Doğru cevap {ans}.', '[alay] Hepiniz yanıldınız. Bu da bir başarı! [sakin] Cevap {ans} idi.', '[sakin] Kimse bilemedi, zor soruydu. Doğru cevap {ans}.'],
+  streak: ['[heyecan] {name} durdurulamıyor! Üst üste {n} doğru!', '[heyecan] {name} alev aldı! {n} seri!', '[heyecan] Üst üste {n} doğru! [alay] {name}, biraz da başkalarına bırak.'],
+  gift: ['[sicak] {name}, teşekkürler!', '[sicak] {name} sağ ol, {team} takıma güç geldi!', '[sicak] Teşekkürler {name}!'],
+  big: ['[heyecan] Vay be {name}! Muhteşem bir hediye!', '[heyecan] {name} sahneyi salladı! [sicak] Teşekkürler!'],
+  legend: ['[heyecan] Efsane! {name} ekranı ele geçirdi! Boyut atlıyoruz!'],
+  throne: ['[gerilim] Taht... el değiştirdi! [heyecan] Yeni hükümdar {name}!', '[heyecan] {name} tahta oturdu! Yayının en büyük destekçisi!'],
+  freeze: ['[heyecan] Buz bombası! [alay] {team} takım buz kesti.', '[alay] Brr! {team} takım beş saniye donuk... üşümeyin.', '[heyecan] Buz bombası! {team} takım beş saniye donuk!'],
+  bolt: ['[heyecan] Yıldırım düştü, bir yanlış şık gitti!'],
+  meteor: ['[heyecan] Meteor! {team} takımın puanı bu soruda iki kat!'],
+  goal: ['[heyecan] Hediye hedefi tamam! Sıradaki soru süper tur! [sakin] Yeni hedef {goal} jeton.', '[heyecan] Başardınız! Süper tur geliyor! [sakin] Sıradaki hedef {goal} jeton.'],
+  likeGoal: ['[heyecan] Beğeniler doldu! Sıradaki soruda doğru bilene artı elli! [sakin] Yeni hedef {goal} beğeni.'],
+  follow: ['[sicak] {name} aramıza katıldı, takip için teşekkürler!', '[sicak] Hoş geldin {name}, takip için sağ ol!'],
+  lead: ['[heyecan] {team} takım öne geçti!', '[heyecan] Liderlik değişti, şimdi {team} takım önde!', '[heyecan] {team} takım öne geçti! [alay] {trail} takım, uyumayın.'],
+  win: ['[gerilim] Ve kazanan... [heyecan] {team} takım! Maçın yıldızı {name}!', '[heyecan] {team} takım kazandı! Tebrikler, maçın yıldızı {name}!'],
+  winSolo: ['[gerilim] Maçın yıldızı... [heyecan] {name}! Tebrikler!'],
+  vote: ['[sakin] Sıradaki konuyu siz seçin! Harfinizi yazın.', '[heyecan] Oylama zamanı! [sakin] Hangi konu gelsin?'],
+  voted: ['[heyecan] Kararınız: {cat}! Hadi başlayalım.'],
+  dim: ['[heyecan] Boyut atlıyoruz! {world} dünyasına hoş geldiniz!'],
+  pause: ['[sakin] Bağlantı koptu, birazdan devam ediyoruz.'],
+  resume: ['[heyecan] Geri döndük! Kaldığımız yerden devam!'],
+  idle: ['[sakin] Takımını seçmeyen kaldı mı? [heyecan] Kırmızı ya da mavi yazın!', '[sakin] Ekrana dokunun, beğeni çubuğunu birlikte dolduralım.', '[sicak] Yeni gelenler hoş geldiniz! [sakin] Cevap için yoruma harf yazmanız yeterli.',
+    '[sakin] Yayının en büyük destekçisi tahta oturuyor, unutmayın.', '[sakin] Takip eden herkese bonus puan var.', '[heyecan] {lead} takım önde! [alay] {trail} takım yetişebilecek mi... göreceğiz.',
+    '[alay] Bu sessizlik ne böyle... kütüphanede miyiz? [heyecan] Hadi bir harf yazın!'],
+  demo: ['[sicak] Merhaba! Ben {host}, bu akşamki sunucunuzum. [heyecan] Hazırsanız başlayalım! [alay] Hazır değilseniz de... başlıyoruz.']
 };
+// Etiketsiz cümlelerin (ve yapay zekâ etiket koymazsa) varsayılan tonu
+const MOOD_OF = {start: 'heyecan', match: 'heyecan', q3: 'gerilim', hiz: 'heyecan', takim: 'heyecan', final: 'gerilim', sup: 'heyecan', last5: 'heyecan', ok: 'heyecan', all: 'alay', none: 'alay',
+  streak: 'heyecan', gift: 'sicak', big: 'heyecan', legend: 'heyecan', throne: 'heyecan', freeze: 'heyecan', bolt: 'heyecan', meteor: 'heyecan', goal: 'heyecan', likeGoal: 'heyecan',
+  follow: 'sicak', lead: 'heyecan', win: 'heyecan', winSolo: 'heyecan', voted: 'heyecan', dim: 'heyecan', pause: 'sakin', resume: 'heyecan', idle: 'sakin', demo: 'sicak'};
 const HOST = {q: [], cur: null, t: 0, idle: 0, lead: -1, talk: 0, rid: 0, wait: new Map()};
 // Önemli olaylarda Claude'dan yeni bir cümle istenir; gelmezse (6 sn) ya da meşgulse hazır cümle söylenir
 const AI_EV = {start: 'Yayın başladı, yarışma başlıyor', match: 'Yeni maç başladı', q3: 'Zor bir soru geldi', hiz: 'Hız turu başladı: ilk doğru bilen 3 kişi bonus alır',
@@ -886,7 +995,7 @@ const AI_EV = {start: 'Yayın başladı, yarışma başlıyor', match: 'Yeni ma�
   goal: 'Hediye hedefi tamamlandı, sıradaki soru süper tur', likeGoal: 'Beğeni hedefi doldu, sıradaki soruda doğru bilene 50 puan', follow: 'Bir izleyici takip etti',
   lead: 'Takım liderliği değişti', win: 'Maç bitti, bir takım kazandı', winSolo: 'Maç bitti', vote: 'Sonraki maçın konusu oylanıyor', voted: 'Oylama bitti, konu seçildi',
   dim: 'Yeni bir dünyaya boyut atlandı', resume: 'Bağlantı geri geldi, oyun devam ediyor',
-  idle: 'Bir süredir sessizlik var; izleyicileri takım seçmeye, ekrana dokunup beğenmeye ya da takip etmeye çağır', demo: 'Sunucu kendini tanıtıyor ve yarışmaya hazır olduğunu söylüyor'};
+  idle: 'Bir süredir sessizlik var; izleyicileri takım seçmeye, ekrana dokunup beğenmeye ya da takip etmeye çağır', demo: 'Sunucu kendini tanıtıyor; heyecanlı, sakin ve alaycı ses tonlarını kısaca gösteriyor'};
 function hostFacts(v) {
   const q = S.q && !S.q.vote ? S.q : null, top = ranked()[0];
   return {...v, yarisma: cfg.title, mac: S.match, soru_sirasi: S.qn ? `${S.qn}/${cfg.matchLen}` : undefined, tur: q ? q.kind : undefined, zorluk: q ? q.d : undefined,
@@ -900,7 +1009,7 @@ function host(key, v = {}, prio = 1) {
   if (cfg.hostAI && NET.ai && AI_EV[key] && ws && ws.readyState === 1 && (prio >= 2 || key === 'idle' || key === 'demo')) {
     const id = ++HOST.rid;
     HOST.wait.set(id, {key, v, prio});
-    ws.send(JSON.stringify({type: 'host', id, desc: AI_EV[key], host: cfg.hostName || 'Sunucu', facts: hostFacts(v)}));
+    ws.send(JSON.stringify({type: 'host', id, desc: AI_EV[key], host: cfg.hostName || 'Sunucu', facts: hostFacts(v), sass: cfg.hostSass !== false}));
     setTimeout(() => { if (HOST.wait.delete(id)) hostPush(key, v, prio); }, 6000);
     return;
   }
@@ -911,21 +1020,25 @@ function aiReply(id, text) {
   if (!w) return;
   HOST.wait.delete(id);
   if (!text) return hostPush(w.key, w.v, w.prio);
-  if (w.prio >= 3) HOST.q.unshift({text, prio: w.prio}); else HOST.q.push({text, prio: w.prio});
+  const it = {text, prio: w.prio, mood: MOOD_OF[w.key]};
+  if (w.prio >= 3) HOST.q.unshift(it); else HOST.q.push(it);
   if (HOST.q.length > 4) HOST.q.length = 4;
 }
 function hostPush(key, v = {}, prio = 1) {
   if (!cfg.host || !LINES[key]) return;
-  const text = rnd(LINES[key]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+  const pool = cfg.hostSass === false ? LINES[key].filter(l => !l.includes('[alay]')) : LINES[key];
+  // İsimlerdeki köşeli parantez ton etiketi sanılmasın
+  const text = rnd(pool.length ? pool : LINES[key]).replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? '').replace(/\[/g, '(').replace(/\]/g, ')'));
   if (prio < 2 && (HOST.q.length >= 2 || (HOST.cur && HOST.cur.prio >= 2))) return; // meşgulken küçük laflar düşer
-  if (prio >= 3) HOST.q.unshift({text, prio}); else HOST.q.push({text, prio});
+  const it = {text, prio, mood: MOOD_OF[key]};
+  if (prio >= 3) HOST.q.unshift(it); else HOST.q.push(it);
   if (HOST.q.length > 4) HOST.q.length = 4;
 }
 function hostTick(dt) {
   if (!cfg.host) { HOST.cur = null; HOST.q.length = 0; return; }
   if (!HOST.cur && HOST.q.length) {
-    HOST.cur = HOST.q.shift(); HOST.t = Math.min(5.5, 1.8 + HOST.cur.text.length * .055); HOST.idle = 0;
-    if (cfg.hostVoice) say(HOST.cur.text.replace(/\p{Extended_Pictographic}/gu, ''), HOST.cur.prio >= 3);
+    HOST.cur = HOST.q.shift(); HOST.cur.show = plainLine(HOST.cur.text); HOST.t = Math.min(5.5, 1.8 + HOST.cur.show.length * .055); HOST.idle = 0;
+    if (cfg.hostVoice) say(HOST.cur.text, HOST.cur.prio >= 3, HOST.cur.mood);
   }
   if (HOST.cur) { HOST.t -= dt; if (HOST.t <= 0 && !(cfg.hostVoice && TALK.on)) HOST.cur = null; }
   HOST.idle += dt;
@@ -938,13 +1051,13 @@ function hostTick(dt) {
   }
   if (cfg.teams && S.team[0] + S.team[1] >= 400 && S.team[0] !== S.team[1]) {
     const ld = S.team[0] > S.team[1] ? 0 : 1;
-    if (HOST.lead >= 0 && ld !== HOST.lead && /question|reveal|board/.test(S.phase)) host('lead', {team: TEAM[ld].n}, 2);
+    if (HOST.lead >= 0 && ld !== HOST.lead && /question|reveal|board/.test(S.phase)) host('lead', {team: TEAM[ld].n, trail: TEAM[1 - ld].n}, 2);
     HOST.lead = ld;
   }
 }
 function drawHost() {
   if (!cfg.host) return;
-  const x = 56, y = HY + 20, talk = (TALK.on || HOST.cur) && !RM.matches ? Math.abs(Math.sin(S.time * 14)) : 0;
+  const x = 56, y = HY + 20, md = talkMood(), talk = (TALK.on || HOST.cur) && !RM.matches ? Math.abs(Math.sin(S.time * (md === 'heyecan' ? 17 : md === 'gerilim' || md === 'alay' ? 10 : 14))) : 0;
   g.fillStyle = 'rgba(6,14,70,.35)'; g.beginPath(); g.arc(x + 2, y + 4, 30, 0, 7); g.fill();
   g.fillStyle = '#7c3aed'; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill();
   g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke();
@@ -955,16 +1068,17 @@ function drawHost() {
   g.fillStyle = '#f3c9a5'; g.beginPath(); g.arc(x, y - 4, 14, 0, 7); g.fill();     // yüz
   g.fillStyle = '#2b1d16'; g.beginPath(); g.arc(x, y - 7, 14.6, Math.PI * 1.05, Math.PI * 1.95); g.fill();
   g.fillStyle = '#1b1b2a'; g.beginPath(); g.arc(x - 5, y - 4, 1.8, 0, 7); g.fill(); g.beginPath(); g.arc(x + 5, y - 4, 1.8, 0, 7); g.fill();
-  g.fillStyle = '#7f1d1d'; ell(x, y + 3, 4, 1 + talk * 3); g.fill();              // konuşan ağız
+  if (md === 'alay' && talk < .35) { g.strokeStyle = '#7f1d1d'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 4, y + 3.5); g.quadraticCurveTo(x + 1, y + 5, x + 5, y + 1); g.stroke(); } // yan gülüş
+  else { g.fillStyle = '#7f1d1d'; ell(x, y + 3, md === 'heyecan' ? 4.6 : 4, 1 + talk * (md === 'heyecan' ? 4 : md === 'gerilim' ? 2 : 3)); g.fill(); } // konuşan ağız
   g.restore();
   g.fillStyle = '#334155'; rr(x + 16, y - 2, 6, 18, 3); g.fillStyle = '#94a3b8'; g.beginPath(); g.arc(x + 19, y - 4, 6, 0, 7); g.fill(); // mikrofon
   g.font = `800 12px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; outlined(cfg.hostName || 'Sunucu', x, y + 38, '#fff', 'rgba(6,14,70,.8)');
   if (!HOST.cur) return true;
-  const T = fit(HOST.cur.text, 560, 2, 21, 14), w = Math.min(604, Math.max(...T.L.map(l => g.measureText(l).width)) + 36), h = T.L.length > 1 ? 54 : 40, bx = 96, by = y - h / 2;
+  const T = fit(HOST.cur.show || HOST.cur.text, 560, 2, 21, 14), w = Math.min(604, Math.max(...T.L.map(l => g.measureText(l).width)) + 36), h = T.L.length > 1 ? 54 : 40, bx = 96, by = y - h / 2;
   g.fillStyle = 'rgba(6,14,70,.35)'; rr(bx + 2, by + 4, w, h, 18);
   g.fillStyle = '#fff'; rr(bx, by, w, h, 18);
   g.beginPath(); g.moveTo(bx + 2, y - 7); g.lineTo(bx - 10, y); g.lineTo(bx + 2, y + 7); g.fill();
-  g.strokeStyle = '#7c3aed'; g.lineWidth = 3; g.beginPath(); g.roundRect(bx + 1.5, by + 1.5, w - 3, h - 3, 16.5); g.stroke();
+  g.strokeStyle = (MOODS[md] || MOODS.normal).c; g.lineWidth = 3; g.beginPath(); g.roundRect(bx + 1.5, by + 1.5, w - 3, h - 3, 16.5); g.stroke();
   g.fillStyle = '#1f1147'; g.textAlign = 'left'; lines(T, bx + 18, y + 1, T.s * 1.15);
   return false;
 }
@@ -1915,7 +2029,7 @@ function frame(now) {
 
 /* ---------- panel ---------- */
 const OWNV = {fahrettin: 'Fahrettin', fettah: 'Fettah', dfki: 'dfki'};
-const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false, ai: false, tts: false, ttsVoice: '', ttsWhy: ''};
+const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false, ai: false, tts: false, ttsVoice: '', ttsWhy: '', el: null};
 try { NET.user = localStorage.getItem('quiz-user') || ''; } catch { NET.user = ''; }
 function setStatus(state, text, retryAt) {
   Object.assign(NET, {state, text, retryAt: retryAt || 0});
@@ -2016,7 +2130,7 @@ function readCfg() {
   Object.assign(cfg, {safeT: +$('safeT').value, safeB: +$('safeB').value, safeS: +$('safeS').value});
   const g0 = cfg.goal, l0 = cfg.likeGoal;
   Object.assign(cfg, {goalGrow: num('gGrow', 30, 0, 300), likeGrow: num('lGrow', 50, 0, 300), autoStart: $('autoStart').checked, autoPause: $('autoPause').checked,
-    host: $('host').checked, hostVoice: $('hostVoice').checked, hostAI: $('hostAI').checked, voice: $('voice').value || cfg.voice, hostName: $('hostName').value.trim() || 'Sunucu'});
+    host: $('host').checked, hostVoice: $('hostVoice').checked, hostAI: $('hostAI').checked, hostMood: $('hostMood').checked, hostSass: $('hostSass').checked, moodAmt: Math.min(150, Math.max(0, +$('moodAmt').value || 0)), voice: $('voice').value || cfg.voice, hostName: $('hostName').value.trim() || 'Sunucu'});
   pickVoice();
   if (S.goal && S.goal.lvl === 1) S.goal.need = cfg.goal;
   if (S.likeLvl === 1) S.likeNeed = cfg.likeGoal;
@@ -2029,7 +2143,8 @@ function writeCfg() {
     rate: cfg.teamRate, goal: cfg.goal, goalR: cfg.goalReward, likeG: cfg.likeGoal, folP: cfg.followPts};
   for (const [id, x] of Object.entries(v)) $(id).value = x;
   $('gGrow').value = cfg.goalGrow; $('lGrow').value = cfg.likeGrow; $('hostName').value = cfg.hostName || 'Sunucu';
-  for (const id of ['autoStart', 'autoPause', 'host', 'hostVoice', 'hostAI']) $(id).checked = cfg[id] !== false;
+  for (const id of ['autoStart', 'autoPause', 'host', 'hostVoice', 'hostAI', 'hostMood', 'hostSass']) $(id).checked = cfg[id] !== false;
+  $('moodAmt').value = cfg.moodAmt ?? 100;
   for (const id of ['safeT', 'safeB', 'safeS']) { $(id).value = cfg[id] || 0; $('o' + id.slice(-1)).textContent = cfg[id] || 0; }
   const c = {teams: cfg.teams, rounds: cfg.rounds, vote: cfg.vote, auto: cfg.auto, shuf: cfg.shuf, bots: cfg.bots, autoDim: cfg.autoDim, comeback: cfg.comeback, sfx: cfg.sfx, bgm: cfg.bgm, tts: cfg.tts, ttsT: cfg.ttsThanks, safe: cfg.safe !== false};
   for (const [id, x] of Object.entries(c)) $(id).checked = x;
@@ -2053,7 +2168,7 @@ function wsOpen() {
   if (!LOCAL) return;
   try { ws = new WebSocket(`ws://${location.host}`); } catch { ws = null; return; }
   ws.onopen = () => { NET.auto = true; $('connHint').textContent = 'Sunucu çalışıyor. Kullanıcı adını yazıp bağlan; yayın açık değilse açılınca bağlanır.'; };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = OWNV[m.voice] || 'Türkçe'; NET.ttsKey = m.voice; $('ownVoice').disabled = false; $('ownVoice').value = m.voice; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = OWNV[m.voice] || 'Türkçe'; NET.ttsKey = m.voice; $('ownVoice').disabled = false; $('ownVoice').value = m.voice; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else if (m && m.type === 'el') elInfo(m); else onEvent(m); } catch { /* bozuk mesaj */ } };
   ws.onclose = () => { ws = null; setStatus('off', 'Sunucu kapalı, yeniden deneniyor'); setTimeout(wsOpen, 3000); };
 }
 
@@ -2074,7 +2189,7 @@ $('clips').addEventListener('change', e => {
   for (const f of e.target.files) { const key = f.name.toLowerCase(); if (clips.has(key)) URL.revokeObjectURL(clips.get(key)); clips.set(key, URL.createObjectURL(f)); }
   clipStatus();
 });
-for (const el of document.querySelectorAll('.panel input:not([type=file]):not(#uname):not(#sName):not(#sText), .panel select:not(#preset):not(#dim)')) {
+for (const el of document.querySelectorAll('.panel input:not([type=file]):not(#uname):not(#sName):not(#sText):not(#elKey):not(#cloneName):not(#cloneDenoise), .panel select:not(#preset):not(#dim):not(#elVoice):not(#elModel)')) {
   el.addEventListener('change', () => { readCfg(); sync(); });
   if (el.type === 'range' || el.type === 'text') el.addEventListener('input', readCfg);
 }
@@ -2107,6 +2222,110 @@ $('bDisc').onclick = () => {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'disconnect'}));
   netBadge();
 };
+/* ---------- kendi sesin (ElevenLabs) ---------- */
+const wsSend = o => { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; };
+function elInfo(m) {
+  const was = NET.el, sig = x => x && x.ready ? x.voice + x.model : '';
+  NET.el = m;
+  const vs = $('elVoice'), list = m.voices || [];
+  vs.replaceChildren(...(list.length ? list : [{id: '', name: 'Henüz ses yok'}]).map(v => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.id ? `${v.name} (${v.own ? 'senin sesin' : 'hazır ses'})` : v.name; return o; }));
+  vs.value = m.voice || ''; vs.disabled = !list.length; $('elModel').value = m.model;
+  $('elKey').placeholder = m.hasKey ? 'Anahtar kayıtlı; değiştirmek için yenisini yapıştır' : 'sk_…';
+  const vn = (list.find(v => v.id === m.voice) || {}).name || '';
+  const cr = m.credit && m.credit.limit ? ` Kalan kredi: ${fmt(Math.max(0, m.credit.limit - m.credit.used))} / ${fmt(m.credit.limit)} karakter.` : '';
+  $('elInfo').textContent = m.ready ? `Hazır: sunucu "${vn}" sesiyle konuşuyor.${cr} Bu açılışta harcanan: ${fmt(m.spent || 0)} karakter. Aynı cümle bilgisayarda saklanır, ikinci kez kredi harcamaz. Kredi biterse ya da internet koparsa sunucu oyunun kendi sesine geçer.` : m.why;
+  pickVoice();
+  if (sig(m) && sig(m) !== sig(was)) setTimeout(elWarm, 3000);
+}
+// Sabit hazır cümleleri önceden ürettir: yayında ilk seferde de gecikmeden çalınsın
+function elWarm() {
+  if (!useElVoice()) return;
+  const items = [];
+  for (const [key, arr] of Object.entries(LINES)) for (const l of arr) if (!l.includes('{')) { const sg = moodSegs(l, MOOD_OF[key]); if (sg.length) items.push(sg.map(x => ({t: x.t, m: x.m}))); }
+  wsSend({type: 'elWarm', k: cfg.hostMood === false ? 0 : Math.max(0, Math.min(1.5, (cfg.moodAmt ?? 100) / 100)), items});
+}
+const LOCAL_ONLY = 'Bu bölüm yalnızca oyun bilgisayarında, npm start ile açılıp http://localhost:3000 adresinden kullanıldığında çalışır.';
+$('bElKey').onclick = () => {
+  if (!wsSend({type: 'elKey', key: $('elKey').value.trim()})) { $('elInfo').textContent = LOCAL_ONLY; return; }
+  $('elKey').value = ''; $('elInfo').textContent = 'Anahtar kontrol ediliyor…';
+};
+$('elVoice').addEventListener('change', () => wsSend({type: 'elVoice', voice: $('elVoice').value}));
+$('elModel').addEventListener('change', () => wsSend({type: 'elModel', model: $('elModel').value}));
+// Kopyalama için okunacak metinler: her biri farklı bir duygu, böylece kopya ses de duygulu konuşur
+const REC_TXT = [
+  ['Heyecanlı', 'Ve karşınızda bu akşamın en büyük yarışması! Takımlar hazır, ışıklar yandı, süre başladı! Hadi bakalım, bu turu kim kazanacak? Cevabınızı hemen yorumlara yazın!'],
+  ['Gerilimli', 'Şimdi... çok dikkatli dinleyin. Bu soruda her şey değişebilir. Doğru cevap... birazdan açıklanacak. Hazır mısınız? Nefesinizi tutun...'],
+  ['Alaycı', 'Kimse bilemedi. Gerçekten mi? Bu soru neredeyse kendi cevabını söylüyordu. Neyse, bir dahaki sefere belki. Ben yine de size inanıyorum... sanırım.'],
+  ['Sakin ve sıcak', 'Yeni gelenler, aramıza hoş geldiniz. Kurallar çok basit: yoruma A, B, C ya da D yazmanız yeterli. Takımınızı seçin, beğenin, takip edin. Destek olan herkese kocaman teşekkürler.'],
+  ['Doğal sohbet', 'Bugün hava nasıldı sizin oralarda? Ben sabah erkenden kalktım, bir çay demledim, sonra da bu akşamki soruları hazırladım. Bazıları kolay, bazıları gerçekten zor. Göreceğiz.']
+];
+const RECS = []; let recNow = null;
+const recMsg = t => { $('cloneInfo').textContent = t; };
+function recRows() {
+  $('recList').replaceChildren(...REC_TXT.map(([h, t], i) => {
+    const d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('b'), row = document.createElement('div');
+    d.className = 'recRow'; row.className = 'row'; b.textContent = `${i + 1}. ${h}: `; p.append(b, t);
+    const rb = document.createElement('button'), pb = document.createElement('button'), st = document.createElement('span');
+    rb.type = pb.type = 'button';
+    rb.textContent = recNow && recNow.i === i ? '■ Durdur' : RECS[i] ? '● Yeniden kaydet' : '● Kaydet';
+    rb.disabled = !!recNow && recNow.i !== i; rb.onclick = () => recToggle(i);
+    pb.textContent = '▶ Dinle'; pb.disabled = !RECS[i] || !!recNow; pb.onclick = () => new Audio(RECS[i].url).play();
+    st.className = 'hint'; st.textContent = recNow && recNow.i === i ? 'Kaydediliyor… bitince Durdur\'a bas' : RECS[i] ? `${Math.round(RECS[i].dur)} sn kaydedildi` : '';
+    row.append(rb, pb, st); d.append(p, row); return d;
+  }));
+}
+async function recToggle(i) {
+  if (recNow) { recNow.mr.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) return recMsg('Bu tarayıcı mikrofon kaydını desteklemiyor. Microsoft Edge ya da Chrome kullan.');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
+  catch { return recMsg('Mikrofona izin verilmedi. Adres çubuğundaki mikrofon simgesinden izin verip tekrar dene.'); }
+  const mr = new MediaRecorder(stream), chunks = [];
+  recNow = {i, mr}; TALK.rec = true; hush(); recMsg('');
+  mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); recNow = null; TALK.rec = false;
+    try {
+      const w = await toWav(new Blob(chunks, {type: mr.mimeType}));
+      if (w.dur < 3) recMsg('Kayıt çok kısa oldu, metnin tamamını okuyup sonra Durdur\'a bas.');
+      else { if (RECS[i]) URL.revokeObjectURL(RECS[i].url); RECS[i] = {...w, url: URL.createObjectURL(w.blob)}; if (w.quiet) recMsg('Ses çok kısık geldi; mikrofona biraz daha yaklaşıp yeniden kaydetmek iyi olur.'); }
+    } catch { recMsg('Kayıt okunamadı, tekrar dene.'); }
+    recRows();
+  };
+  mr.start(); recRows();
+}
+// Kaydı 16 bit mono WAV'a çevirir ve sesini dengeler (ElevenLabs her biçimi kabul etmeyebilir, WAV güvenlidir)
+async function toWav(blob) {
+  const buf = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await blob.arrayBuffer());
+  const n = buf.length, ch = buf.numberOfChannels, x = new Float32Array(n);
+  for (let k = 0; k < ch; k++) { const d = buf.getChannelData(k); for (let j = 0; j < n; j++) x[j] += d[j] / ch; }
+  let pk = 0; for (let j = 0; j < n; j++) pk = Math.max(pk, Math.abs(x[j]));
+  const gn = pk > .005 ? Math.min(6, .9 / pk) : 1, v = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, t) => { for (let j = 0; j < t.length; j++) v.setUint8(o + j, t.charCodeAt(j)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let j = 0; j < n; j++) v.setInt16(44 + j * 2, Math.max(-32767, Math.min(32767, Math.round(x[j] * gn * 32767))), true);
+  return {blob: new Blob([v], {type: 'audio/wav'}), dur: buf.duration, quiet: pk < .05};
+}
+$('bClone').onclick = async () => {
+  if (!LOCAL || !ws) return recMsg(LOCAL_ONLY);
+  if (!NET.el || !NET.el.hasKey) return recMsg('Önce yukarıya ElevenLabs anahtarını yapıştırıp kaydet.');
+  const files = RECS.map((r, i) => r && {name: `kayit-${i + 1}.wav`, blob: r.blob}).filter(Boolean);
+  for (const f of $('cloneFiles').files) files.push({name: f.name, blob: f});
+  if (!files.length) return recMsg('Önce yukarıdaki metinleri kaydet ya da hazır bir kayıt seç.');
+  const secs = RECS.reduce((n, r) => n + (r ? r.dur : 0), 0), bytes = files.reduce((n, f) => n + f.blob.size, 0);
+  if (!$('cloneFiles').files.length && secs < 30) return recMsg(`Toplam ${Math.round(secs)} saniye kaydettin. En az 30 saniye gerekir, ideali 1–2 dakika: birkaç metin daha oku.`);
+  if (bytes > 40e6) return recMsg('Kayıtlar çok büyük (40 MB üstü). Daha az ya da daha kısa dosya seç.');
+  $('bClone').disabled = true; recMsg('Kayıtların ElevenLabs\'e gönderiliyor, kopya sesin hazırlanıyor. Bu bir dakika sürebilir…');
+  try {
+    const b64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let t = ''; for (let j = 0; j < u.length; j += 0x8000) t += String.fromCharCode(...u.subarray(j, j + 0x8000)); return btoa(t); };
+    const name = $('cloneName').value.trim() || 'Benim sesim';
+    const body = {name, denoise: $('cloneDenoise').checked, files: await Promise.all(files.map(async f => ({name: f.name, type: f.blob.type || 'audio/wav', data: await b64(f.blob)})))};
+    const r = await (await fetch('api/klon', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
+    recMsg(r.ok ? `Kopya sesin hazır ve seçildi: "${name}". Sunucu bölümündeki "Sunucuyu dene" ile dinle.` + (r.verify ? ' ElevenLabs bu ses için ek doğrulama istiyor: elevenlabs.io sitesinde Voices sayfasına bak.' : '') : r.why || 'Kopya ses oluşturulamadı.');
+  } catch { recMsg('Gönderilemedi. Oyunun npm start ile açık olduğundan emin ol ve tekrar dene.'); }
+  $('bClone').disabled = false;
+};
+recRows();
 $('bHost').onclick = () => { audioInit(); const h0 = cfg.host; cfg.host = true; host('demo', {host: cfg.hostName || 'Sunucu'}, 3); cfg.host = h0 || cfg.host; };
 $('unlock').onclick = () => { audioInit(); $('unlock').hidden = true; };
 $('bSafe0').onclick = () => { for (const id of ['safeT', 'safeB', 'safeS']) $(id).value = 0; readCfg(); };
