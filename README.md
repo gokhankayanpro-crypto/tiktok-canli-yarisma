@@ -68,6 +68,23 @@ Yayına çıkmadan önce **10 bot izleyici ekle** ve hediye düğmeleriyle her �
 
 **TikTok'un üstüne çizdikleri:** TikTok, izleyicinin ekranında üst banda (yayıncı adı, izleyici sayısı), sol alta (yorumlar) ve en alta (yorum/hediye çubuğu) kendi arayüzünü koyar. Oyun buna göre düzenlendi: takım puanları, hediye ve beğeni hedefleri, soru kartı ve sahne (cevap alanları tek sırada) yorum bandının üstünde biter. Yorumların sağında kalan şeritte taht kartı, dönen hediye gücü kartı ve henüz cevap vermeyenlerin beklediği alan durur; karakterler sahneye giderken yorumların üstünden geçmez. Kalabalıkta her alanda sınırlı sayıda karakter görünür, fazlası "+N kişi" yazar; isim etiketleri birbirine binmez ve yorum yazan izleyicinin karakteri birkaç saniye etiketiyle öne çıkar. Panelde **TikTok arayüzünü göster** işaretliyken bu alanlar oyunun üstünde koyu kutular olarak görünür. Bu kılavuz yaklaşıktır ve **Yayın görünümü**'nde hiç çizilmez, yani yayına çıkmaz.
 
+## Bağlantı kopunca
+
+- **Kopma:** TikTok bağlantısı koparsa sunucu kendiliğinden yeniden bağlanır. Önce 2, sonra 4, 8, 16, 32 saniye bekler; sonrasında dakikada bir dener ve vazgeçmez.
+- **Yayın açık değilse:** Kullanıcı adını yayından önce de girebilirsin. Sunucu 30 saniyede bir kontrol eder, yayın açılınca kendisi bağlanır. Yayın biterse de aynı şekilde bekler.
+- **Sayfa yenilenirse:** Sayfa yenilense ya da sunucu yeniden başlasa da son kullanıcı adıyla bağlantı sürer.
+- **Uyarı:** Bağlantı yokken ekranın sol üstünde kırmızı bir uyarı çıkar (yayın görünümünde de görünür) ve bir sonraki denemeye kalan süreyi gösterir.
+- **Durdurmak için:** Panelde **Bağlantıyı kes**'e bas.
+
+## TikTok güvenli alan ince ayarı
+
+Ekran düzeni TikTok'un üst bandına, yorumlarına ve alt çubuğuna göre kuruludur. Kendi telefonunda bir şey yine de kapanıyorsa panelde **TikTok güvenli alan: ince ayar** bölümünü kullan:
+
+- **Boşluklar:** Üst, alt ve yan boşluk oyunu orantılı küçültüp içeri çeker. Varsayılanları sıfırdır.
+- **Kılavuz:** "TikTok arayüzünü göster" açıkken yeşil çerçeve oyunun yeni sınırını gösterir.
+- **Kontrol:** Yayındayken ikinci bir telefondan izleyip ayarla. Uzun ekranlı telefonlarda yanlar kesiliyorsa yan boşluğu artır.
+- **Ayarlar saklanır:** Tüm panel ayarları bu tarayıcıda saklanır; sayfa yenilense de kalır.
+
 ## Sorular
 
 Hazır sette 106 soru ve 7 konu var:

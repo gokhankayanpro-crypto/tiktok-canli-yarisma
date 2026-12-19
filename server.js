@@ -6,7 +6,7 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { TikTokLiveConnection, WebcastEvent, ControlEvent } from 'tiktok-live-connector';
+import { TikTokLiveConnection, WebcastEvent, ControlEvent, UserOfflineError } from 'tiktok-live-connector';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -65,12 +65,16 @@ const wss = new WebSocketServer({ server });
 let live = null;
 let lastStatus = { type: 'status', state: 'ready', text: 'Sunucu hazır. TikTok kullanıcı adını yazıp bağlan.' };
 
+// Yeniden bağlanma durumu: wanted dolu olduğu sürece bağlantı koparsa tekrar denenir
+let wanted = null, retryTimer = null, attempt = 0;
+const WAIT_LIVE_MS = 30000; // yayın açık değilken kontrol aralığı
+
 function broadcast(msg) {
   const s = JSON.stringify(msg);
   for (const c of wss.clients) if (c.readyState === 1) c.send(s);
 }
-function status(state, text) {
-  lastStatus = { type: 'status', state, text };
+function status(state, text, retryAt = 0) {
+  lastStatus = { type: 'status', state, text, ...(retryAt ? { retryAt } : {}) };
   console.log(`[durum] ${text}`);
   broadcast(lastStatus);
 }
@@ -78,18 +82,52 @@ const who = (u = {}) => ({
   id: String(u.uniqueId || u.displayId || u.userId || ''),
   name: String(u.nickname || u.uniqueId || u.displayId || 'izleyici')
 });
+const firstLine = e => String(e?.message || e).split('\n')[0].replace(/^\[\w+\]\s*/, '');
+const isOffline = e => e instanceof UserOfflineError || /offline|not (currently )?live|isn't online|live has ended/i.test(String(e?.message || e));
 
-async function disconnect() {
+// Bağlantıyı kapatır; eski bağlantının olayları bundan sonra yok sayılır
+function dropLive() {
   const c = live;
   live = null;
-  if (c) { try { await c.disconnect(); } catch { /* zaten kapalı */ } }
+  if (c) c.disconnect().catch(() => { /* zaten kapalı */ });
+}
+function schedule(ms, state, text) {
+  clearTimeout(retryTimer);
+  status(state, text, Date.now() + ms);
+  retryTimer = setTimeout(() => { if (wanted) connect(wanted, true); }, ms);
+}
+// Beklenmedik kopma: 2, 4, 8, 16, 32, 60 sn aralıklarla dener, vazgeçmez
+function lost(text) {
+  if (!wanted) return;
+  dropLive();
+  attempt++;
+  schedule(Math.min(60000, 2000 * 2 ** Math.min(attempt - 1, 5)), 'retrying', `${text} Yeniden bağlanılacak.`);
+}
+// Yayın kapalı: açılana kadar düzenli aralıklarla kontrol eder
+function waitLive(text) {
+  if (!wanted) return;
+  dropLive();
+  attempt = 0;
+  schedule(WAIT_LIVE_MS, 'waiting', text);
+}
+function stop() {
+  wanted = null;
+  attempt = 0;
+  clearTimeout(retryTimer);
+  dropLive();
+  status('ready', 'Bağlantı kapatıldı.');
 }
 
-async function connect(username) {
+async function connect(username, isRetry = false) {
   const name = String(username || '').trim().replace(/^@/, '');
   if (!name) return status('error', 'Kullanıcı adı boş.');
-  await disconnect();
-  status('connecting', `@${name} yayınına bağlanılıyor…`);
+  // Aynı yayına zaten bağlıysa dokunma (sayfa yenilendiğinde yayın kesilmesin)
+  if (!isRetry && wanted === name && live && (live.isConnected || live.isConnecting)) return broadcast(lastStatus);
+  clearTimeout(retryTimer);
+  if (!isRetry || wanted !== name) attempt = 0;
+  wanted = name;
+  dropLive();
+  status('connecting', attempt ? `@${name} yayınına yeniden bağlanılıyor (${attempt + 1}. deneme)…` : `@${name} yayınına bağlanılıyor…`);
 
   const c = new TikTokLiveConnection(name, {
     enableExtendedGiftInfo: true,
@@ -121,22 +159,25 @@ async function connect(username) {
   on(WebcastEvent.SHARE, d => broadcast({ type: 'share', user: who(d.user) }));
   on(WebcastEvent.LIKE, d => broadcast({ type: 'like', user: who(d.user), count: Number(d.likeCount ?? d.count) || 1 }));
   on(WebcastEvent.MEMBER, d => broadcast({ type: 'member', user: who(d.user) }));
-  on(WebcastEvent.STREAM_END, () => status('offline', 'Yayın bitti.'));
-  on(ControlEvent.DISCONNECTED, () => status('offline', 'TikTok bağlantısı koptu. Tekrar bağlan.'));
+  on(WebcastEvent.STREAM_END, () => waitLive('Yayın bitti. Yeniden açıldığında otomatik bağlanılacak.'));
+  on(ControlEvent.DISCONNECTED, () => lost('TikTok bağlantısı koptu.'));
   c.on(ControlEvent.ERROR, e => console.error('[hata]', e?.info || e?.message || e));
 
   try {
     await c.connect();
-    if (live === c) status('online', `@${name} canlı yayınına bağlı.`);
+    if (live === c) { attempt = 0; status('online', `@${name} canlı yayınına bağlı.`); }
   } catch (e) {
-    if (live === c) {
-      live = null;
-      console.error('[hata]', e?.message || e);
-      const why = String(e?.message || e).split('\n')[0].replace(/^\[\w+\]\s*/, '');
-      status('error', `Bağlanamadı (${why}). Yayın şu an açık mı, kullanıcı adı doğru mu?`);
-    }
+    if (live !== c) return;
+    console.error('[hata]', e?.message || e);
+    if (isOffline(e)) waitLive(`@${name} şu an canlı değil. Yayın açılınca otomatik bağlanılacak.`);
+    else lost(`Bağlanamadı (${firstLine(e)}).`);
   }
 }
+
+// Bekçi: bağlantı olay vermeden sessizce düşerse fark edip yeniden bağlanır
+setInterval(() => {
+  if (wanted && live && !live.isConnecting && !live.isConnected) lost('Bağlantı sessizce düştü.');
+}, 20000);
 
 // Oyun sayfası buradan bağlanır
 wss.on('connection', ws => {
@@ -145,7 +186,7 @@ wss.on('connection', ws => {
     let m;
     try { m = JSON.parse(raw); } catch { return; }
     if (m.type === 'connect') connect(m.username);
-    if (m.type === 'disconnect') disconnect().then(() => status('ready', 'Bağlantı kapatıldı.'));
+    if (m.type === 'disconnect') stop();
   });
 });
 
