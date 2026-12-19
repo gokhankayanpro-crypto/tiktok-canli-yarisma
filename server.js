@@ -2,7 +2,7 @@
 // Kullanım:  npm install   →   npm start   →   tarayıcıda http://localhost:3000
 // İsteğe bağlı: npm start -- kullaniciadi   (açılışta o yayına otomatik bağlanır)
 import http from 'node:http';
-import { readFile, writeFile, rename, mkdir, unlink } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir, unlink, readdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -253,8 +253,8 @@ async function aiLine(m) {
 
 // ---------- Oyunun kendi sesi: çevrimdışı Türkçe konuşma (Piper sesleri, sherpa-onnx) ----------
 // Tarayıcıdan bağımsızdır; Chrome'da da, Edge'de de, internetsiz de konuşur. Model ilk açılışta bir kez indirilir.
-// Sesler: fahrettin (varsayılan) ya da fettah; ikisi de CC0 lisanslı bir veri setiyle eğitilmiştir. Seçmek için TTS_SES=fettah
-const TTS_VOICE = (process.env.TTS_SES || '').toLowerCase() === 'fettah' ? 'fettah' : 'fahrettin';
+// Sesler: fettah (varsayılan) ya da fahrettin; ikisi de CC0 lisanslı bir veri setiyle eğitilmiştir. Seçmek için TTS_SES=fahrettin
+const TTS_VOICE = (process.env.TTS_SES || '').toLowerCase() === 'fahrettin' ? 'fahrettin' : 'fettah';
 const TTS_NAME = `vits-piper-tr_TR-${TTS_VOICE}-medium`;
 const TTS_DIR = path.join(DIR, 'ses-modeli');
 const TTS_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${TTS_NAME}.tar.bz2`;
@@ -285,6 +285,8 @@ async function ttsInit() {
       maxNumSentences: 2
     });
     ttsStatus(true, '');
+    // Kullanılmayan eski ses klasörlerini sil (yer kaplamasın; geri dönülürse yeniden iner)
+    for (const d of await readdir(TTS_DIR).catch(() => [])) if (d.startsWith('vits-piper-tr_TR-') && d !== TTS_NAME) await rm(path.join(TTS_DIR, d), { recursive: true, force: true }).catch(() => {});
   } catch (e) { tts = null; ttsStatus(false, `Ses motoru başlatılamadı (${firstLine(e)}).`); }
 }
 // 16 bit mono WAV
@@ -304,7 +306,7 @@ async function speak(req, res) {
     let buf = ttsCache.get(t);
     if (!buf) {
       // Sırayla üret: aynı anda birden çok üretim motoru yormasın
-      const job = ttsChain.then(() => tts.generateAsync({ text: t, sid: 0, speed: 1.05 }));
+      const job = ttsChain.then(() => tts.generateAsync({ text: t, sid: 0, speed: 1.0 }));
       ttsChain = job.catch(() => {});
       const a = await job;
       buf = wav(a.samples, a.sampleRate);

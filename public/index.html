@@ -575,12 +575,15 @@ function pickVoice() {
   if (!SY) { $('voiceInfo').textContent = 'Bu tarayıcı sesli okumayı desteklemiyor. Oyunu Microsoft Edge ile aç.'; return; }
   const tr = SY.getVoices().filter(v => /^tr([-_]|$)/i.test(v.lang)), rank = v => /natural|online|neural/i.test(v.name) ? 0 : 1;
   tr.sort((a, b) => rank(a) - rank(b));
-  trVoice = tr.find(v => v.name === cfg.voice) || tr[0] || null;
+  // Erkek ve insana en yakın: Edge'in "Ahmet Online (Natural)" sesi; sonra diğer doğal sesler
+  const human = tr.find(v => /ahmet/i.test(v.name) && rank(v) === 0) || null;
+  trVoice = tr.find(v => v.name === cfg.voice) || human || tr[0] || null;
   const sel = $('voice'), keep = cfg.voice, own = LOCAL && NET.tts;
-  const opts = [['', own ? 'Otomatik: oyunun kendi sesi' : tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...(own ? [['__oyun', `Oyunun kendi sesi (${NET.ttsVoice || 'Türkçe'})`]] : []), ...tr.map(v => [v.name, 'Tarayıcı: ' + v.name])];
+  const opts = [['', human ? `Otomatik: ${human.name.replace(/^Microsoft /, '').replace(/ - .*$/, '')} (en insana yakın)` : own ? 'Otomatik: oyunun kendi sesi' : tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...(own ? [['__oyun', `Oyunun kendi sesi (${NET.ttsVoice || 'Türkçe'})`]] : []), ...tr.map(v => [v.name, 'Tarayıcı: ' + v.name])];
   sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
   sel.value = opts.some(o => o[0] === keep) ? keep : '';
-  const msg = useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}). Tarayıcıdan bağımsızdır, Chrome'da da Edge'de de konuşur.`
+  const msg = useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}). Tarayıcıdan bağımsızdır. Daha insana yakın bir erkek sesi için oyunu Microsoft Edge ile aç: Edge'in "Ahmet" sesi kendiliğinden seçilir.`
+    : human && trVoice === human ? `Ses: ${human.name}. Ücretsiz seslerin içinde insana en yakın Türkçe erkek sesi.`
     : LOCAL && NET.ttsWhy && !NET.tts && !trVoice ? `Oyunun sesi henüz hazır değil: ${NET.ttsWhy}`
     : !trVoice ? 'Bu tarayıcıda Türkçe ses yok, sunucu sessiz kalır. Oyunu Microsoft Edge ile aç: Edge\'in ücretsiz doğal Türkçe sesleri (Emel, Ahmet) kendiliğinden seçilir.'
     : `Ses: ${trVoice.name}.` + (rank(trVoice) ? ' Daha doğal bir ses için oyunu Microsoft Edge ile aç.' : '');
@@ -590,7 +593,8 @@ function pickVoice() {
 const speakable = n => String(n).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim() || 'izleyici';
 const TALK = {on: false, since: 0};
 // Oyunun kendi sesi: oyun bilgisayarındaki sunucu cümleyi Türkçe sese çevirir, tarayıcı çalar
-const useOwnVoice = () => LOCAL && NET.tts && (!cfg.voice || cfg.voice === '__oyun');
+const humanVoice = () => SY ? SY.getVoices().find(v => /^tr([-_]|$)/i.test(v.lang) && /ahmet/i.test(v.name) && /natural|online|neural/i.test(v.name)) : null;
+const useOwnVoice = () => LOCAL && NET.tts && (cfg.voice === '__oyun' || (!cfg.voice && !humanVoice()));
 let ownAudio = null;
 function sayOwn(t, now) {
   if (!now && TALK.on) return;
@@ -2046,7 +2050,7 @@ function wsOpen() {
   if (!LOCAL) return;
   try { ws = new WebSocket(`ws://${location.host}`); } catch { ws = null; return; }
   ws.onopen = () => { NET.auto = true; $('connHint').textContent = 'Sunucu çalışıyor. Kullanıcı adını yazıp bağlan; yayın açık değilse açılınca bağlanır.'; };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = m.voice === 'fettah' ? 'Fettah' : 'Fahrettin'; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = m.voice === 'fahrettin' ? 'Fahrettin' : 'Fettah'; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
   ws.onclose = () => { ws = null; setStatus('off', 'Sunucu kapalı, yeniden deneniyor'); setTimeout(wsOpen, 3000); };
 }
 
