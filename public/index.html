@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canlı bilgi yarışması</title>
-<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve konuşan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
+<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve Claude ile konuşan, konuşurken müziği kısan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -140,10 +140,14 @@ body.stream #exit{display:block}
    <p>Ekranda mikrofonlu bir sunucu yarışmayı anlatır: soruları duyurur, hediye ve takiplere teşekkür eder, serileri, liderlik değişimini, tahtı ve finali coşkuyla haber verir, ortalık sessizleşince izleyiciyi gaza getirir.</p>
    <div class="row">
     <label class="chk"><input id="host" type="checkbox" checked> Sunucu konuşsun</label>
-    <label class="chk"><input id="hostVoice" type="checkbox" checked> Sesli konuşsun (Türkçe ses gerekir)</label>
+    <label class="chk"><input id="hostVoice" type="checkbox" checked> Sesli konuşsun</label>
+    <label class="chk"><input id="hostAI" type="checkbox" checked> Yapay zekâ ile konuşsun (Claude)</label>
    </div>
+   <p class="hint" id="aiInfo">Yapay zekâ yalnızca oyun bilgisayarında, npm start ile açılınca çalışır. Bu önizlemede sunucu hazır cümlelerle konuşur.</p>
+   <p class="hint" id="voiceInfo"></p>
    <div class="grid">
     <label>Sunucunun adı<input id="hostName" value="Sunucu" maxlength="16" autocomplete="off"></label>
+    <label>Sunucunun sesi<select id="voice"><option value="">Otomatik</option></select></label>
     <button id="bHost" type="button">Sunucuyu dene</button>
    </div>
   </section>
@@ -428,7 +432,7 @@ const SETS = {hepsi: MUSQ + '\n' + GENQ, muzik: MUSQ, genel: GENQ};
 
 const cfg = {title: 'Şarkı tahmin yarışması', dur: 20, matchLen: 10, mode: 'points', teams: true, rounds: true, vote: true, auto: true, shuf: true, bots: true,
   autoDim: false, dimEvery: 2, comeback: true, sfx: true, bgm: true, bgmVol: 35, vol: 80, tts: false, ttsThanks: true,
-  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 200, followPts: 100, goalGrow: 30, likeGrow: 50, autoStart: true, autoPause: true, host: true, hostVoice: true, hostName: 'Sunucu', safeT: 0, safeB: 0, safeS: 0, safe: true};
+  gJ: 1, gS: 10, gF: 30, gH: 50, gT: 100, gL: 500, teamRate: 10, goal: 300, goalReward: '', likeGoal: 200, followPts: 100, goalGrow: 30, likeGrow: 50, autoStart: true, autoPause: true, host: true, hostVoice: true, hostAI: true, voice: '', hostName: 'Sunucu', safeT: 0, safeB: 0, safeS: 0, safe: true};
 const S = {phase: 'lobby', qi: -1, qn: 0, match: 1, order: [], used: new Set(), cat: null, t: 0, paused: true, q: null, removed: new Set(), players: new Map(),
   toasts: [], fl: [], parts: [], banners: [], fx: [], amb: [], time: 0, started: 0, last: {ok: 0, bad: 0}, team: [0, 0], tx2: [false, false], tx2Next: [false, false],
   goal: {lvl: 1, c: 0, need: 300}, likes: 0, likeNeed: 200, likeLvl: 1, sup: false, supNext: false, lb: false, lbNext: false, followed: new Set(), shares: new Map(), frz: null, frzNext: null, autoPaused: false,
@@ -555,22 +559,39 @@ function bgmStart() {
 }
 function bgmStop() { clearInterval(BGM.timer); BGM.timer = null; if (BGM.gain) { BGM.gain.disconnect(); BGM.gain = null; } }
 function bgmLevel() {
+  // Konuşma bittiği hâlde olay gelmezse (bazı tarayıcılarda) 1 sn sonra kendimiz bitiririz
+  if (TALK.on && SY && !SY.speaking && !SY.pending && performance.now() - TALK.since > 1000) TALK.on = false;
+  const duck = TALK.on ? .18 : 1;
+  if (au) { const cv0 = cfg.vol / 100 * (TALK.on ? .3 : 1); if (Math.abs(au.volume - cv0) > .01) au.volume = cv0; }
   if (!BGM.gain) return;
-  const v = cfg.bgm && !(au && !au.paused) ? cfg.bgmVol / 100 * .22 : 0;
-  if (v !== BGM.tg) { BGM.tg = v; BGM.gain.gain.setTargetAtTime(v, ac.currentTime, .25); }
+  const v = cfg.bgm && !(au && !au.paused) ? cfg.bgmVol / 100 * .22 * duck : 0;
+  if (v !== BGM.tg) { BGM.tg = v; BGM.gain.gain.setTargetAtTime(v, ac.currentTime, TALK.on ? .08 : .35); }
 }
 const SY = window.speechSynthesis; let trVoice = null;
+// En doğal Türkçe sesi seç: Microsoft Edge'deki "Online (Natural)" sesler (Emel, Ahmet) en iyisidir
 function pickVoice() {
-  if (!SY) return;
-  trVoice = SY.getVoices().find(v => /^tr([-_]|$)/i.test(v.lang)) || null;
-  $('ttsInfo').textContent = (trVoice ? `Sesli okuma: ${trVoice.name}. ` : 'Bu bilgisayarda Türkçe ses bulunamadı, sesli okuma çalışmaz. ') + 'Her dünyanın kendi telifsiz müziği vardır; şarkı klibi çalarken kısılır.';
+  if (!SY) { $('voiceInfo').textContent = 'Bu tarayıcı sesli okumayı desteklemiyor. Oyunu Microsoft Edge ile aç.'; return; }
+  const tr = SY.getVoices().filter(v => /^tr([-_]|$)/i.test(v.lang)), rank = v => /natural|online|neural/i.test(v.name) ? 0 : 1;
+  tr.sort((a, b) => rank(a) - rank(b));
+  trVoice = tr.find(v => v.name === cfg.voice) || tr[0] || null;
+  const sel = $('voice'), keep = cfg.voice;
+  sel.replaceChildren(...[['', tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...tr.map(v => [v.name, v.name])].map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+  sel.value = tr.some(v => v.name === keep) ? keep : '';
+  const msg = !trVoice ? 'Bu tarayıcıda Türkçe ses yok, sunucu sessiz kalır. Oyunu Microsoft Edge ile aç: Edge\'in ücretsiz doğal Türkçe sesleri (Emel, Ahmet) kendiliğinden seçilir.'
+    : `Ses: ${trVoice.name}.` + (rank(trVoice) ? ' Daha doğal bir ses için oyunu Microsoft Edge ile aç.' : '');
+  $('voiceInfo').textContent = msg;
+  $('ttsInfo').textContent = msg + ' Sunucu konuşurken müzik kısılır, susunca normale döner.';
 }
 const speakable = n => String(n).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim() || 'izleyici';
+const TALK = {on: false, since: 0};
 function say(t, now) {
   if (!SY || !trVoice) return;
   if (!now && (SY.pending || SY.speaking)) return;
-  const u = new SpeechSynthesisUtterance(t); u.voice = trVoice; u.lang = trVoice.lang; u.rate = 1.08;
+  const u = new SpeechSynthesisUtterance(t); u.voice = trVoice; u.lang = trVoice.lang; u.rate = 1.05;
+  u.onstart = () => { TALK.on = true; TALK.since = performance.now(); };
+  u.onend = u.onerror = () => { TALK.on = false; };
   if (now) SY.cancel();
+  TALK.on = true; TALK.since = performance.now(); // müzik konuşma başlamadan kısılmaya başlasın
   SY.speak(u);
 }
 function readQ() {
@@ -830,8 +851,45 @@ const LINES = {
     'Yayının en büyük destekçisi tahta oturuyor, unutmayın!', 'Takip eden herkese bonus puan var!', '{lead} takım önde, {trail} takım yetişebilecek mi?'],
   demo: ['Merhaba! Ben {host}, bu akşamki sunucunuzum. Hazırsanız başlayalım!']
 };
-const HOST = {q: [], cur: null, t: 0, idle: 0, lead: -1, talk: 0};
+const HOST = {q: [], cur: null, t: 0, idle: 0, lead: -1, talk: 0, rid: 0, wait: new Map()};
+// Önemli olaylarda Claude'dan yeni bir cümle istenir; gelmezse (6 sn) ya da meşgulse hazır cümle söylenir
+const AI_EV = {start: 'Yayın başladı, yarışma başlıyor', match: 'Yeni maç başladı', q3: 'Zor bir soru geldi', hiz: 'Hız turu başladı: ilk doğru bilen 3 kişi bonus alır',
+  takim: 'Takım turu başladı: takımın çoğunluğu doğru şıktaysa takımdaki herkes bonus alır', final: 'Final sorusu: 3 kat puan, yanlış cevap puan kaybettirir', sup: 'Süper tur: bu soruda 3 kat puan',
+  ok: 'Cevap açıklandı', all: 'Cevap açıklandı, herkes bildi', none: 'Cevap açıklandı, kimse bilemedi', streak: 'Bir oyuncu üst üste doğru bildi',
+  gift: 'Bir izleyici hediye gönderdi', big: 'Bir izleyici büyük bir hediye gönderdi', legend: 'Efsane hediye geldi, ekran ele geçirildi, boyut atlanacak',
+  throne: 'Taht el değiştirdi: yayının yeni en büyük destekçisi', freeze: 'Buz bombası atıldı, bir takım 5 saniye donuk', meteor: 'Meteor: bir takımın bu sorudaki puanı 2 kat',
+  goal: 'Hediye hedefi tamamlandı, sıradaki soru süper tur', likeGoal: 'Beğeni hedefi doldu, sıradaki soruda doğru bilene 50 puan', follow: 'Bir izleyici takip etti',
+  lead: 'Takım liderliği değişti', win: 'Maç bitti, bir takım kazandı', winSolo: 'Maç bitti', vote: 'Sonraki maçın konusu oylanıyor', voted: 'Oylama bitti, konu seçildi',
+  dim: 'Yeni bir dünyaya boyut atlandı', resume: 'Bağlantı geri geldi, oyun devam ediyor',
+  idle: 'Bir süredir sessizlik var; izleyicileri takım seçmeye, ekrana dokunup beğenmeye ya da takip etmeye çağır', demo: 'Sunucu kendini tanıtıyor ve yarışmaya hazır olduğunu söylüyor'};
+function hostFacts(v) {
+  const q = S.q && !S.q.vote ? S.q : null, top = ranked()[0];
+  return {...v, yarisma: cfg.title, mac: S.match, soru_sirasi: S.qn ? `${S.qn}/${cfg.matchLen}` : undefined, tur: q ? q.kind : undefined, zorluk: q ? q.d : undefined,
+    konu: q ? q.cat : undefined, soru: q && S.phase === 'question' ? q.q : undefined, siklar: q ? q.opts : undefined,
+    takim_puanlari: cfg.teams ? {Kirmizi: S.team[0], Mavi: S.team[1]} : undefined, oyuncu_sayisi: S.players.size,
+    lider_oyuncu: top && top.score > 0 ? `${top.name} (${top.score} puan)` : undefined, dunya: TH().n,
+    hediye_hedefi: `${S.goal.c}/${S.goal.need} jeton`, begeni_hedefi: `${S.likes}/${S.likeNeed}`, taht: S.throne ? S.throne.name : undefined};
+}
 function host(key, v = {}, prio = 1) {
+  if (!cfg.host) return;
+  if (cfg.hostAI && NET.ai && AI_EV[key] && ws && ws.readyState === 1 && (prio >= 2 || key === 'idle' || key === 'demo')) {
+    const id = ++HOST.rid;
+    HOST.wait.set(id, {key, v, prio});
+    ws.send(JSON.stringify({type: 'host', id, desc: AI_EV[key], host: cfg.hostName || 'Sunucu', facts: hostFacts(v)}));
+    setTimeout(() => { if (HOST.wait.delete(id)) hostPush(key, v, prio); }, 6000);
+    return;
+  }
+  hostPush(key, v, prio);
+}
+function aiReply(id, text) {
+  const w = HOST.wait.get(id);
+  if (!w) return;
+  HOST.wait.delete(id);
+  if (!text) return hostPush(w.key, w.v, w.prio);
+  if (w.prio >= 3) HOST.q.unshift({text, prio: w.prio}); else HOST.q.push({text, prio: w.prio});
+  if (HOST.q.length > 4) HOST.q.length = 4;
+}
+function hostPush(key, v = {}, prio = 1) {
   if (!cfg.host || !LINES[key]) return;
   const text = rnd(LINES[key]).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
   if (prio < 2 && (HOST.q.length >= 2 || (HOST.cur && HOST.cur.prio >= 2))) return; // meşgulken küçük laflar düşer
@@ -844,7 +902,7 @@ function hostTick(dt) {
     HOST.cur = HOST.q.shift(); HOST.t = Math.min(5.5, 1.8 + HOST.cur.text.length * .055); HOST.idle = 0;
     if (cfg.hostVoice) say(HOST.cur.text.replace(/\p{Extended_Pictographic}/gu, ''), HOST.cur.prio >= 3);
   }
-  if (HOST.cur) { HOST.t -= dt; if (HOST.t <= 0) HOST.cur = null; }
+  if (HOST.cur) { HOST.t -= dt; if (HOST.t <= 0 && !(cfg.hostVoice && TALK.on)) HOST.cur = null; }
   HOST.idle += dt;
   if (HOST.idle > 28 && !HOST.cur && S.phase !== 'lobby') {
     const ld = S.team[0] === S.team[1] ? -1 : S.team[0] > S.team[1] ? 0 : 1;
@@ -861,7 +919,7 @@ function hostTick(dt) {
 }
 function drawHost() {
   if (!cfg.host) return;
-  const x = 56, y = HY + 20, talk = HOST.cur && !RM.matches ? Math.abs(Math.sin(S.time * 14)) : 0;
+  const x = 56, y = HY + 20, talk = (TALK.on || HOST.cur) && !RM.matches ? Math.abs(Math.sin(S.time * 14)) : 0;
   g.fillStyle = 'rgba(6,14,70,.35)'; g.beginPath(); g.arc(x + 2, y + 4, 30, 0, 7); g.fill();
   g.fillStyle = '#7c3aed'; g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill();
   g.strokeStyle = '#ffd23f'; g.lineWidth = 3; g.stroke();
@@ -1831,7 +1889,7 @@ function frame(now) {
 }
 
 /* ---------- panel ---------- */
-const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false};
+const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false, ai: false};
 try { NET.user = localStorage.getItem('quiz-user') || ''; } catch { NET.user = ''; }
 function setStatus(state, text, retryAt) {
   Object.assign(NET, {state, text, retryAt: retryAt || 0});
@@ -1854,6 +1912,10 @@ function loopNet(state) {
   } else if (/retrying|waiting/.test(state) && cfg.autoPause && S.phase !== 'lobby' && !S.paused) {
     S.paused = true; S.autoPaused = true; if (au) au.pause(); host('pause', {}, 3); sync();
   }
+}
+function aiInfo(m) {
+  NET.ai = !!m.ready;
+  $('aiInfo').textContent = m.ready ? `Yapay zekâ hazır (${m.model}). Önemli anlarda sunucu Claude ile yeni cümleler kurar; gecikirse hazır cümle söyler.` : `Yapay zekâ kapalı: ${m.why || 'bilinmiyor'} Sunucu şimdilik hazır cümlelerle konuşur.`;
 }
 function netBadge() {
   const el = $('net'), bad = /retrying|waiting|error|connecting|off/.test(NET.state) && NET.user;
@@ -1928,7 +1990,8 @@ function readCfg() {
   Object.assign(cfg, {safeT: +$('safeT').value, safeB: +$('safeB').value, safeS: +$('safeS').value});
   const g0 = cfg.goal, l0 = cfg.likeGoal;
   Object.assign(cfg, {goalGrow: num('gGrow', 30, 0, 300), likeGrow: num('lGrow', 50, 0, 300), autoStart: $('autoStart').checked, autoPause: $('autoPause').checked,
-    host: $('host').checked, hostVoice: $('hostVoice').checked, hostName: $('hostName').value.trim() || 'Sunucu'});
+    host: $('host').checked, hostVoice: $('hostVoice').checked, hostAI: $('hostAI').checked, voice: $('voice').value || cfg.voice, hostName: $('hostName').value.trim() || 'Sunucu'});
+  pickVoice();
   if (S.goal && S.goal.lvl === 1) S.goal.need = cfg.goal;
   if (S.likeLvl === 1) S.likeNeed = cfg.likeGoal;
   void g0; void l0;
@@ -1940,7 +2003,7 @@ function writeCfg() {
     rate: cfg.teamRate, goal: cfg.goal, goalR: cfg.goalReward, likeG: cfg.likeGoal, folP: cfg.followPts};
   for (const [id, x] of Object.entries(v)) $(id).value = x;
   $('gGrow').value = cfg.goalGrow; $('lGrow').value = cfg.likeGrow; $('hostName').value = cfg.hostName || 'Sunucu';
-  for (const id of ['autoStart', 'autoPause', 'host', 'hostVoice']) $(id).checked = cfg[id] !== false;
+  for (const id of ['autoStart', 'autoPause', 'host', 'hostVoice', 'hostAI']) $(id).checked = cfg[id] !== false;
   for (const id of ['safeT', 'safeB', 'safeS']) { $(id).value = cfg[id] || 0; $('o' + id.slice(-1)).textContent = cfg[id] || 0; }
   const c = {teams: cfg.teams, rounds: cfg.rounds, vote: cfg.vote, auto: cfg.auto, shuf: cfg.shuf, bots: cfg.bots, autoDim: cfg.autoDim, comeback: cfg.comeback, sfx: cfg.sfx, bgm: cfg.bgm, tts: cfg.tts, ttsT: cfg.ttsThanks, safe: cfg.safe !== false};
   for (const [id, x] of Object.entries(c)) $(id).checked = x;
@@ -1964,7 +2027,7 @@ function wsOpen() {
   if (!LOCAL) return;
   try { ws = new WebSocket(`ws://${location.host}`); } catch { ws = null; return; }
   ws.onopen = () => { NET.auto = true; $('connHint').textContent = 'Sunucu çalışıyor. Kullanıcı adını yazıp bağlan; yayın açık değilse açılınca bağlanır.'; };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else onEvent(m); } catch { /* bozuk mesaj */ } };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
   ws.onclose = () => { ws = null; setStatus('off', 'Sunucu kapalı, yeniden deneniyor'); setTimeout(wsOpen, 3000); };
 }
 
@@ -2044,6 +2107,7 @@ function start(d) {
   try { const saved = JSON.parse(localStorage.getItem('quiz-cfg') || 'null'); if (saved && typeof saved === 'object') Object.assign(cfg, saved); } catch { /* kayıtlı ayar yok */ }
   if (d.cfg) Object.assign(cfg, d.cfg);
   writeCfg();
+  if (SY) pickVoice();
   if (NET.user) $('uname').value = '@' + NET.user;
   let stored = null;
   try {

@@ -5,3 +5,4 @@ kayit.json.tmp
 .env.*
 *.log
 .DS_Store
+claude-anahtar.txt

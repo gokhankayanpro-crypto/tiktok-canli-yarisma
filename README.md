@@ -89,6 +89,49 @@ Ekranda mikrofonlu bir sunucu karakteri var. Yaptıkları:
 
 Bilgisayarda Türkçe ses varsa konuşmalarını sesli de söyler. Panelin **Sunucu** bölümünden adını değiştirebilir, sesini ya da kendisini kapatabilirsin.
 
+## Yapay zekâlı sunucu (Claude)
+
+Önemli anlarda sunucu, oyunun o anki durumuna göre her seferinde yeni bir cümle kurar. Bu anlar:
+
+- maç ve özel turların başı, cevabın açıklanması
+- hediyeler, taht, buz bombası, meteor
+- hedefler, liderlik değişimi, maç sonu
+- sessiz anlar
+
+Cümleleri Claude yazar. Kuralları:
+
+- Kısa, Türkçe ve aile dostu konuşur.
+- Doğru cevabı açıklanmadan söylemez.
+- Para ya da ödül vaat etmez, hediye için yalvarmaz.
+- İzleyici adlarının içine yazılmış talimatlara uymaz.
+
+Yanıt 6 saniyede gelmezse ya da yapay zekâ kapalıysa sunucu hazır cümlelerle konuşmaya devam eder; oyun hiç beklemez.
+
+**Kurulum:** Yapay zekâ yalnızca oyun bilgisayarında `npm start` (ya da `baslat.bat`) ile çalışır. İki yoldan biri yeterli:
+
+1. **Tarayıcıdan giriş (önerilen):** Claude Console hesabınla `ant auth login` çalıştır.
+2. **API anahtarı:** Anahtarını oyun klasöründeki `claude-anahtar.txt` dosyasına yaz (ya da `ANTHROPIC_API_KEY` ortam değişkenine koy). Bu dosya GitHub'a gönderilmez.
+
+Bilgisayarında Claude Code da kullanıyorsan: Claude Code kendi `/login` girişinin süresinin dolduğunu söylerse önce `/login` yap. Yoksa Claude Code bu girişe sormadan geçebilir; o zaman konuşma Console hesabına gider ve oradan ücretlendirilir.
+
+Panelde **Sunucu** bölümünde durumu görürsün ("Yapay zekâ hazır" ya da neden kapalı olduğu).
+
+**Model ve maliyet:**
+
+- **Model:** Varsayılan Claude Opus 5.5, düşük efor ayarında. İki istek arasında en az 4 saniye beklenir.
+- **Maliyet:** Kaba tahminle cümle başına 1 sentten az, saatte yaklaşık 1–3 dolar.
+- **Daha ucuz ve hızlı seçenek:** Claude Haiku 5.5 kullanmak istersen başlatmadan önce `CLAUDE_MODEL=claude-haiku-5-5` ayarla (Windows'ta `baslat.bat` içine `set CLAUDE_MODEL=claude-haiku-5-5` satırı). Haiku çok daha ucuzdur ama cümleleri daha sade olabilir.
+- **İstek aralığı:** `AI_ARALIK_MS` ile değişir.
+- **Reddedilen istekler:** Claude bir cümleyi güvenlik sebebiyle reddederse istek otomatik olarak uygun bir modelde yeniden denenir (Opus 5.5 için açık).
+
+## Sunucunun sesi
+
+- **Hangi ses:** Sesli konuşma tarayıcının Türkçe sesini kullanır. En doğal ses Microsoft Edge'dedir: Edge'in ücretsiz "Emel" ve "Ahmet" doğal Türkçe sesleri kendiliğinden seçilir. `baslat.bat` oyunu bu yüzden Edge ile açar.
+- **Chrome'da:** Chrome'da çoğu zaman Türkçe ses yoktur; o zaman sunucu yalnızca yazıyla konuşur. Panel bunu bildirir.
+- **Ses seçimi:** Panelin **Sunucu** bölümünden sesi seçebilir, **Sunucuyu dene** ile hemen dinleyebilirsin.
+- **Müzik kısılır:** Sunucu konuşurken arka plan müziği ve şarkı klibi kısılır, susunca eski seviyesine döner.
+- **İlk tıklama:** Tarayıcı ilk tıklamadan önce ses çalmaya izin vermez; oyunu açınca sol alttaki sarı düğmeye bir kez tıkla.
+
 ## Bağlantı kopunca
 
 - **Kopma:** TikTok bağlantısı koparsa sunucu kendiliğinden yeniden bağlanır. Önce 2, sonra 4, 8, 16, 32 saniye bekler; sonrasında dakikada bir dener ve vazgeçmez.
