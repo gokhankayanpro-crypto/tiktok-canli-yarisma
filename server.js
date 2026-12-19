@@ -2,7 +2,7 @@
 // Kullanım:  npm install   →   npm start   →   tarayıcıda http://localhost:3000
 // İsteğe bağlı: npm start -- kullaniciadi   (açılışta o yayına otomatik bağlanır)
 import http from 'node:http';
-import { readFile, writeFile, rename, mkdir, unlink, readdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir, unlink } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -253,25 +253,28 @@ async function aiLine(m) {
 
 // ---------- Oyunun kendi sesi: çevrimdışı Türkçe konuşma (Piper sesleri, sherpa-onnx) ----------
 // Tarayıcıdan bağımsızdır; Chrome'da da, Edge'de de, internetsiz de konuşur. Model ilk açılışta bir kez indirilir.
-// Sesler: fettah (varsayılan) ya da fahrettin; ikisi de CC0 lisanslı bir veri setiyle eğitilmiştir. Seçmek için TTS_SES=fahrettin
-const TTS_VOICE = (process.env.TTS_SES || '').toLowerCase() === 'fahrettin' ? 'fahrettin' : 'fettah';
-const TTS_NAME = `vits-piper-tr_TR-${TTS_VOICE}-medium`;
+// Sesler (paneldeki "Oyunun kendi sesi" ya da TTS_SES): fahrettin (kalın erkek, varsayılan), fettah (ince), dfki (kalın erkek).
+// fahrettin ve fettah CC0 lisanslı bir veri setiyle eğitilmiştir; dfki'nin verisi CC BY-NC-SA'dır, yani ticari kullanıma uygun değildir.
+const TTS_VOICES = ['fahrettin', 'fettah', 'dfki'];
 const TTS_DIR = path.join(DIR, 'ses-modeli');
-const TTS_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${TTS_NAME}.tar.bz2`;
-let tts = null, ttsState = { ready: false, why: 'Oyunun sesi hazırlanıyor…', voice: TTS_VOICE }, ttsChain = Promise.resolve();
+const TTS_PICK = path.join(TTS_DIR, 'secilen-ses.txt');
+let TTS_VOICE = TTS_VOICES.includes((process.env.TTS_SES || '').toLowerCase()) ? process.env.TTS_SES.toLowerCase() : 'fahrettin';
+try { const v = (await readFile(TTS_PICK, 'utf8')).trim(); if (!process.env.TTS_SES && TTS_VOICES.includes(v)) TTS_VOICE = v; } catch { /* seçim yok */ }
+const ttsName = () => `vits-piper-tr_TR-${TTS_VOICE}-medium`;
+let tts = null, ttsState = { ready: false, why: 'Oyunun sesi hazırlanıyor…', voice: TTS_VOICE, voices: TTS_VOICES }, ttsChain = Promise.resolve();
 const ttsCache = new Map();
-function ttsStatus(ready, why) { ttsState = { ready, why, voice: TTS_VOICE }; console.log(`[ses] ${ready ? `hazır (${TTS_VOICE})` : why}`); broadcast({ type: 'tts', ...ttsState }); }
+function ttsStatus(ready, why) { ttsState = { ready, why, voice: TTS_VOICE, voices: TTS_VOICES }; console.log(`[ses] ${ready ? `hazır (${TTS_VOICE})` : why}`); broadcast({ type: 'tts', ...ttsState }); }
 async function ttsInit() {
   let sherpa;
   try { sherpa = createRequire(import.meta.url)('sherpa-onnx-node'); }
   catch { return ttsStatus(false, 'Ses paketi kurulu değil: klasörde npm install çalıştır.'); }
-  const md = path.join(TTS_DIR, TTS_NAME), onnx = path.join(md, `tr_TR-${TTS_VOICE}-medium.onnx`);
+  const want = TTS_VOICE, name = ttsName(), md = path.join(TTS_DIR, name), onnx = path.join(md, `tr_TR-${want}-medium.onnx`);
   if (!existsSync(onnx)) {
-    const tmp = path.join(TTS_DIR, 'indirilen-ses.tar.bz2');
+    const tmp = path.join(TTS_DIR, `indirilen-${want}.tar.bz2`);
     try {
       ttsStatus(false, 'Türkçe ses modeli ilk kez indiriliyor (yaklaşık 65 MB), biraz bekle…');
       await mkdir(TTS_DIR, { recursive: true });
-      const r = await fetch(TTS_URL);
+      const r = await fetch(`https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${name}.tar.bz2`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       await writeFile(tmp, Buffer.from(await r.arrayBuffer()));
       await new Promise((ok, no) => execFile('tar', ['-xjf', tmp, '-C', TTS_DIR], e => (e ? no(e) : ok())));
@@ -280,14 +283,21 @@ async function ttsInit() {
     } finally { await unlink(tmp).catch(() => {}); }
   }
   try {
+    if (want !== TTS_VOICE) return; // bu arada başka ses seçildi
     tts = new sherpa.OfflineTts({
       model: { vits: { model: onnx, tokens: path.join(md, 'tokens.txt'), dataDir: path.join(md, 'espeak-ng-data') }, numThreads: 2, provider: 'cpu' },
       maxNumSentences: 2
     });
     ttsStatus(true, '');
-    // Kullanılmayan eski ses klasörlerini sil (yer kaplamasın; geri dönülürse yeniden iner)
-    for (const d of await readdir(TTS_DIR).catch(() => [])) if (d.startsWith('vits-piper-tr_TR-') && d !== TTS_NAME) await rm(path.join(TTS_DIR, d), { recursive: true, force: true }).catch(() => {});
   } catch (e) { tts = null; ttsStatus(false, `Ses motoru başlatılamadı (${firstLine(e)}).`); }
+}
+// Panelden ses değiştirme: yeni ses gerekirse iner, seçim hatırlanır
+async function ttsSwitch(v) {
+  if (!TTS_VOICES.includes(v) || (v === TTS_VOICE && tts)) return;
+  TTS_VOICE = v; tts = null; ttsCache.clear();
+  await mkdir(TTS_DIR, { recursive: true }).catch(() => {});
+  await writeFile(TTS_PICK, v).catch(() => {});
+  ttsInit();
 }
 // 16 bit mono WAV
 function wav(samples, rate) {
@@ -328,6 +338,7 @@ wss.on('connection', ws => {
     try { m = JSON.parse(raw); } catch { return; }
     if (m.type === 'connect') connect(m.username);
     if (m.type === 'disconnect') stop();
+    if (m.type === 'ttsVoice') ttsSwitch(String(m.voice || ''));
     // Sunucunun yapay zekâ repliği: olay ve oyun durumu gelir, kısa bir cümle döner
     if (m.type === 'host' && Number.isInteger(m.id) && String(raw).length < 6000) {
       aiLine({ desc: String(m.desc || '').slice(0, 200), host: String(m.host || 'Sunucu').slice(0, 20), facts: m.facts && typeof m.facts === 'object' ? m.facts : {} })

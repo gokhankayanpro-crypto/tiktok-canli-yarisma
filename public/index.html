@@ -149,6 +149,7 @@ body.stream #exit{display:block}
    <div class="grid">
     <label>Sunucunun adı<input id="hostName" value="Sunucu" maxlength="16" autocomplete="off"></label>
     <label>Sunucunun sesi<select id="voice"><option value="">Otomatik</option></select></label>
+    <label>Oyunun kendi sesi<select id="ownVoice" disabled><option value="fahrettin">Fahrettin (kalın erkek)</option><option value="fettah">Fettah (ince)</option><option value="dfki">dfki (kalın erkek, yalnızca ticari olmayan kullanım)</option></select></label>
     <button id="bHost" type="button">Sunucuyu dene</button>
    </div>
   </section>
@@ -582,7 +583,8 @@ function pickVoice() {
   const opts = [['', human ? `Otomatik: ${human.name.replace(/^Microsoft /, '').replace(/ - .*$/, '')} (en insana yakın)` : own ? 'Otomatik: oyunun kendi sesi' : tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...(own ? [['__oyun', `Oyunun kendi sesi (${NET.ttsVoice || 'Türkçe'})`]] : []), ...tr.map(v => [v.name, 'Tarayıcı: ' + v.name])];
   sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
   sel.value = opts.some(o => o[0] === keep) ? keep : '';
-  const msg = useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}). Tarayıcıdan bağımsızdır. Daha insana yakın bir erkek sesi için oyunu Microsoft Edge ile aç: Edge'in "Ahmet" sesi kendiliğinden seçilir.`
+  const lic = LOCAL && NET.ttsKey === 'dfki' ? ' Uyarı: dfki sesinin lisansı (CC BY-NC-SA) ticari kullanıma izin vermez; hediye geliri olan yayında kullanma.' : '';
+  const msg = useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}).${lic} Tarayıcıdan bağımsızdır. Daha insana yakın bir erkek sesi için oyunu Microsoft Edge ile aç: Edge'in "Ahmet" sesi kendiliğinden seçilir.`
     : human && trVoice === human ? `Ses: ${human.name}. Ücretsiz seslerin içinde insana en yakın Türkçe erkek sesi.`
     : LOCAL && NET.ttsWhy && !NET.tts && !trVoice ? `Oyunun sesi henüz hazır değil: ${NET.ttsWhy}`
     : !trVoice ? 'Bu tarayıcıda Türkçe ses yok, sunucu sessiz kalır. Oyunu Microsoft Edge ile aç: Edge\'in ücretsiz doğal Türkçe sesleri (Emel, Ahmet) kendiliğinden seçilir.'
@@ -1912,6 +1914,7 @@ function frame(now) {
 }
 
 /* ---------- panel ---------- */
+const OWNV = {fahrettin: 'Fahrettin', fettah: 'Fettah', dfki: 'dfki'};
 const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false, ai: false, tts: false, ttsVoice: '', ttsWhy: ''};
 try { NET.user = localStorage.getItem('quiz-user') || ''; } catch { NET.user = ''; }
 function setStatus(state, text, retryAt) {
@@ -2050,7 +2053,7 @@ function wsOpen() {
   if (!LOCAL) return;
   try { ws = new WebSocket(`ws://${location.host}`); } catch { ws = null; return; }
   ws.onopen = () => { NET.auto = true; $('connHint').textContent = 'Sunucu çalışıyor. Kullanıcı adını yazıp bağlan; yayın açık değilse açılınca bağlanır.'; };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = m.voice === 'fahrettin' ? 'Fahrettin' : 'Fettah'; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = OWNV[m.voice] || 'Türkçe'; NET.ttsKey = m.voice; $('ownVoice').disabled = false; $('ownVoice').value = m.voice; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
   ws.onclose = () => { ws = null; setStatus('off', 'Sunucu kapalı, yeniden deneniyor'); setTimeout(wsOpen, 3000); };
 }
 
@@ -2094,6 +2097,10 @@ $('fConn').addEventListener('submit', e => {
   if (u) { NET.user = u; try { localStorage.setItem('quiz-user', u); } catch { /* depolama kapalı */ } }
   if (ws && ws.readyState === 1 && u) ws.send(JSON.stringify({type: 'connect', username: u}));
   else if (!ws) $('connHint').textContent = 'Bağlantı yalnızca oyun bilgisayarında npm start ile açılıp http://localhost:3000 adresinden kullanıldığında çalışır. Burada botlarla deneyebilirsin.';
+});
+$('ownVoice').addEventListener('change', () => {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({type: 'ttsVoice', voice: $('ownVoice').value}));
+  $('voiceInfo').textContent = 'Ses değiştiriliyor; ilk kez seçilen ses indirilir (yaklaşık 65 MB)…';
 });
 $('bDisc').onclick = () => {
   NET.user = ''; try { localStorage.removeItem('quiz-user'); } catch { /* depolama kapalı */ }
