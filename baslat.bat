@@ -25,6 +25,7 @@ set KUR=
 if not exist "node_modules\tiktok-live-connector" set KUR=1
 rem Yeni sürümde gelen paketler (yapay zekâlı sunucu) eksikse de kur
 if not exist "node_modules\@anthropic-ai\sdk" set KUR=1
+if not exist "node_modules\sherpa-onnx-node" set KUR=1
 if defined KUR (
   echo  İlk açılış: gerekli paketler kuruluyor, biraz bekle...
   call npm install --no-fund --no-audit

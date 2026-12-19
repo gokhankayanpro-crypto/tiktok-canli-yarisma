@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Canlı bilgi yarışması</title>
-<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve Claude ile konuşan, konuşurken müziği kısan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
+<meta name="claude:search" content="Dikey 9:16 canlı yayın bilgi ve şarkı tahmin yarışması. İzleyiciler yoruma harf yazar, karakterleri renkli alanlara yürür; Kırmızı ve Mavi takımlar yarışır. Beş dünya arasında boyut atlanır (stüdyo, gün batımı, okyanus, uzay, kış masalı). Hız, takım ve final turları, maç sonu konu oylaması, taht, buz bombası, yıldırım, meteor ve efsane gösterisi, seviye ve destekçi rütbeleri, kalıcı sıralama, arka plan müziği, sesli okuma, TikTok güvenli alan ayarı, otomatik yeniden bağlanma, kesintisiz döngü, büyüyen hedefler, kolaydan zora sorular ve Claude ile konuşan, oyunun kendi Türkçe sesiyle okuyan, konuşurken müziği kısan sanal sunucu içerir. Quiz show, team battle, interactive live stream game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -271,7 +271,7 @@ body.stream #exit{display:block}
 <button id="exit" aria-label="Yayın görünümünden çık">Paneli göster</button>
 <div id="net" role="status" hidden></div>
 <button id="unlock" hidden>Ses kapalı: açmak için bir kez tıkla</button>
-<div id="noVoice" role="status" hidden>Sunucunun sesi yok: bu tarayıcıda Türkçe ses bulunamadı. Oyunu Microsoft Edge ile aç (baslat.bat bunu kendisi yapar).</div>
+<div id="noVoice" role="status" hidden>Sunucunun sesi henüz yok: oyunun kendi sesi hazırlanıyor ya da indirilemedi, bu tarayıcıda da Türkçe ses yok. Panelin Sunucu bölümüne bak.</div>
 
 <script>
 {
@@ -562,7 +562,7 @@ function bgmStart() {
 function bgmStop() { clearInterval(BGM.timer); BGM.timer = null; if (BGM.gain) { BGM.gain.disconnect(); BGM.gain = null; } }
 function bgmLevel() {
   // Konuşma bittiği hâlde olay gelmezse (bazı tarayıcılarda) 1 sn sonra kendimiz bitiririz
-  if (TALK.on && SY && !SY.speaking && !SY.pending && performance.now() - TALK.since > 1000) TALK.on = false;
+  if (TALK.on && !ownAudio && SY && !SY.speaking && !SY.pending && performance.now() - TALK.since > 1000) TALK.on = false;
   const duck = TALK.on ? .18 : 1;
   if (au) { const cv0 = cfg.vol / 100 * (TALK.on ? .3 : 1); if (Math.abs(au.volume - cv0) > .01) au.volume = cv0; }
   if (!BGM.gain) return;
@@ -576,17 +576,34 @@ function pickVoice() {
   const tr = SY.getVoices().filter(v => /^tr([-_]|$)/i.test(v.lang)), rank = v => /natural|online|neural/i.test(v.name) ? 0 : 1;
   tr.sort((a, b) => rank(a) - rank(b));
   trVoice = tr.find(v => v.name === cfg.voice) || tr[0] || null;
-  const sel = $('voice'), keep = cfg.voice;
-  sel.replaceChildren(...[['', tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...tr.map(v => [v.name, v.name])].map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
-  sel.value = tr.some(v => v.name === keep) ? keep : '';
-  const msg = !trVoice ? 'Bu tarayıcıda Türkçe ses yok, sunucu sessiz kalır. Oyunu Microsoft Edge ile aç: Edge\'in ücretsiz doğal Türkçe sesleri (Emel, Ahmet) kendiliğinden seçilir.'
+  const sel = $('voice'), keep = cfg.voice, own = LOCAL && NET.tts;
+  const opts = [['', own ? 'Otomatik: oyunun kendi sesi' : tr.length ? 'Otomatik (en doğal ses)' : 'Türkçe ses yok'], ...(own ? [['__oyun', `Oyunun kendi sesi (${NET.ttsVoice || 'Türkçe'})`]] : []), ...tr.map(v => [v.name, 'Tarayıcı: ' + v.name])];
+  sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+  sel.value = opts.some(o => o[0] === keep) ? keep : '';
+  const msg = useOwnVoice() ? `Ses: oyunun kendi Türkçe sesi (${NET.ttsVoice}). Tarayıcıdan bağımsızdır, Chrome'da da Edge'de de konuşur.`
+    : LOCAL && NET.ttsWhy && !NET.tts && !trVoice ? `Oyunun sesi henüz hazır değil: ${NET.ttsWhy}`
+    : !trVoice ? 'Bu tarayıcıda Türkçe ses yok, sunucu sessiz kalır. Oyunu Microsoft Edge ile aç: Edge\'in ücretsiz doğal Türkçe sesleri (Emel, Ahmet) kendiliğinden seçilir.'
     : `Ses: ${trVoice.name}.` + (rank(trVoice) ? ' Daha doğal bir ses için oyunu Microsoft Edge ile aç.' : '');
   $('voiceInfo').textContent = msg;
   $('ttsInfo').textContent = msg + ' Sunucu konuşurken müzik kısılır, susunca normale döner.';
 }
 const speakable = n => String(n).replace(/[^\p{L}\p{N}\s]/gu, ' ').trim() || 'izleyici';
 const TALK = {on: false, since: 0};
+// Oyunun kendi sesi: oyun bilgisayarındaki sunucu cümleyi Türkçe sese çevirir, tarayıcı çalar
+const useOwnVoice = () => LOCAL && NET.tts && (!cfg.voice || cfg.voice === '__oyun');
+let ownAudio = null;
+function sayOwn(t, now) {
+  if (!now && TALK.on) return;
+  if (ownAudio) { ownAudio.pause(); ownAudio = null; }
+  if (SY) SY.cancel();
+  const a = new Audio('api/ses?t=' + encodeURIComponent(t));
+  ownAudio = a; TALK.on = true; TALK.since = performance.now();
+  const done = () => { if (ownAudio === a) { ownAudio = null; TALK.on = false; } };
+  a.onended = done; a.onerror = done;
+  a.play().catch(done);
+}
 function say(t, now) {
+  if (useOwnVoice()) return sayOwn(t, now);
   if (!SY || !trVoice) return;
   if (!now && (SY.pending || SY.speaking)) return;
   const u = new SpeechSynthesisUtterance(t); u.voice = trVoice; u.lang = trVoice.lang; u.rate = 1.05;
@@ -1891,7 +1908,7 @@ function frame(now) {
 }
 
 /* ---------- panel ---------- */
-const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false, ai: false};
+const NET = {state: 'sim', text: '', retryAt: 0, user: '', auto: false, ai: false, tts: false, ttsVoice: '', ttsWhy: ''};
 try { NET.user = localStorage.getItem('quiz-user') || ''; } catch { NET.user = ''; }
 function setStatus(state, text, retryAt) {
   Object.assign(NET, {state, text, retryAt: retryAt || 0});
@@ -2029,7 +2046,7 @@ function wsOpen() {
   if (!LOCAL) return;
   try { ws = new WebSocket(`ws://${location.host}`); } catch { ws = null; return; }
   ws.onopen = () => { NET.auto = true; $('connHint').textContent = 'Sunucu çalışıyor. Kullanıcı adını yazıp bağlan; yayın açık değilse açılınca bağlanır.'; };
-  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m && m.type === 'status') setStatus(m.state, m.text, m.retryAt); else if (m && m.type === 'ai') aiInfo(m); else if (m && m.type === 'tts') { NET.tts = !!m.ready; NET.ttsVoice = m.voice === 'fettah' ? 'Fettah' : 'Fahrettin'; NET.ttsWhy = m.why || ''; pickVoice(); } else if (m && m.type === 'hostLine') aiReply(m.id, m.text); else onEvent(m); } catch { /* bozuk mesaj */ } };
   ws.onclose = () => { ws = null; setStatus('off', 'Sunucu kapalı, yeniden deneniyor'); setTimeout(wsOpen, 3000); };
 }
 
@@ -2125,7 +2142,7 @@ function start(d) {
   for (const o of d.pl || []) { const p = join({id: o.id, name: o.name, bot: o.bot}); Object.assign(p, {score: o.score, streak: o.streak, out: o.out, team: o.team || 0, coins: o.coins || 0}); if (o.out) p.fall = 1; if (o.bot) botN++; }
   if (location.hash === '#yayin') stream(true);
   sync(); syncRec(); recLoad();
-  setInterval(() => { syncLB(); syncRec(); netBadge(); $('unlock').hidden = !LOCAL || (ac && ac.state === 'running'); $('noVoice').hidden = !LOCAL || !cfg.host || !cfg.hostVoice || !!trVoice || S.time < 3; }, 1000); setInterval(recSave, 8000);
+  setInterval(() => { syncLB(); syncRec(); netBadge(); $('unlock').hidden = !LOCAL || (ac && ac.state === 'running'); $('noVoice').hidden = !LOCAL || !cfg.host || !cfg.hostVoice || !!trVoice || NET.tts || S.time < 3; }, 1000); setInterval(recSave, 8000);
   addEventListener('pagehide', () => { recSave(); });
   resize(); requestAnimationFrame(frame);
   wsOpen();

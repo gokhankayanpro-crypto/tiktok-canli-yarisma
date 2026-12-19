@@ -124,11 +124,13 @@ Panelde **Sunucu** bölümünde durumu görürsün ("Yapay zekâ hazır" ya da n
 
 ## Sunucunun sesi
 
-- **Hangi ses:** Sesli konuşma tarayıcının Türkçe sesini kullanır. En doğal ses Microsoft Edge'dedir: Edge'in ücretsiz "Emel" ve "Ahmet" doğal Türkçe sesleri kendiliğinden seçilir. `baslat.bat` oyunu bu yüzden Edge ile açar.
-- **Chrome'da:** Chrome'da çoğu zaman Türkçe ses yoktur; o zaman sunucu yalnızca yazıyla konuşur. Oyun ekranın sol altında kırmızı bir uyarıyla bunu bildirir.
-- **Yapay zekâdan bağımsız:** Ses yapay zekâya bağlı değildir; Claude girişi olmasa da sunucu hazır cümlelerini sesli okur.
-- **Ses seçimi:** Panelin **Sunucu** bölümünden sesi seçebilir, **Sunucuyu dene** ile hemen dinleyebilirsin.
+- **Oyunun kendi sesi:** Sunucu, oyunun içine gömülü, çevrimdışı çalışan bir Türkçe sesle konuşur. Ses oyun bilgisayarında üretildiği için tarayıcıdan bağımsızdır: Chrome'da da, Edge'de de, internet kesilse de konuşur.
+- **İlk açılış:** Ses modeli (yaklaşık 65 MB) ilk açılışta bir kez kendiliğinden indirilir ve `ses-modeli/` klasörüne kurulur. Bu klasör GitHub'a gönderilmez. İndirme sürerken panelin Sunucu bölümünde "hazırlanıyor" yazar.
+- **Hangi ses:** Varsayılan ses "Fahrettin"dir. Diğer erkek sesi "Fettah"ı istersen başlatmadan önce `TTS_SES=fettah` ayarla (Windows'ta `baslat.bat` içine `set TTS_SES=fettah`) ve `ses-modeli` klasörünü silip oyunu yeniden başlat.
+- **Lisans:** Sesler Piper projesinindir ve CC0 (serbest) lisanslı bir veri setiyle eğitilmiştir; ses motoru sherpa-onnx Apache 2.0 lisanslıdır. Modeller İngilizce bir temel sesten ince ayarla türetilmiştir. Ticari kullanım için kesin hukuki güvence veremem; önemliyse bir uzmana danış.
+- **Tarayıcı sesi:** Panelden istersen tarayıcının Türkçe sesine de geçebilirsin (Edge'deki "Emel" ve "Ahmet" doğal sesleri gibi). Önizlemede (claude.ai) oyunun kendi sesi yoktur, orada tarayıcı sesi kullanılır.
 - **Müzik kısılır:** Sunucu konuşurken arka plan müziği ve şarkı klibi kısılır, susunca eski seviyesine döner.
+- **Yapay zekâdan bağımsız:** Ses yapay zekâya bağlı değildir; Claude girişi olmasa da sunucu hazır cümlelerini sesli okur.
 - **İlk tıklama:** Tarayıcı ilk tıklamadan önce ses çalmaya izin vermez; oyunu açınca sol alttaki sarı düğmeye bir kez tıkla.
 
 ## Bağlantı kopunca

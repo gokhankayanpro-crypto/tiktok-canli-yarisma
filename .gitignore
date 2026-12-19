@@ -6,3 +6,4 @@ kayit.json.tmp
 *.log
 .DS_Store
 claude-anahtar.txt
+ses-modeli/

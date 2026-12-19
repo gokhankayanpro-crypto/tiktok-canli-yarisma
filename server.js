@@ -2,7 +2,10 @@
 // Kullanım:  npm install   →   npm start   →   tarayıcıda http://localhost:3000
 // İsteğe bağlı: npm start -- kullaniciadi   (açılışta o yayına otomatik bağlanır)
 import http from 'node:http';
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir, unlink } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
@@ -24,6 +27,7 @@ const server = http.createServer(async (req, res) => {
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { res.writeHead(400); return res.end(); }
   if (p === '/api/kayit') return kayit(req, res);
+  if (p === '/api/ses') return speak(req, res);
   if (p === '/') p = '/index.html';
   const file = path.join(ROOT, p);
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end(); }
@@ -247,10 +251,76 @@ async function aiLine(m) {
   } finally { aiBusy = false; }
 }
 
+// ---------- Oyunun kendi sesi: çevrimdışı Türkçe konuşma (Piper sesleri, sherpa-onnx) ----------
+// Tarayıcıdan bağımsızdır; Chrome'da da, Edge'de de, internetsiz de konuşur. Model ilk açılışta bir kez indirilir.
+// Sesler: fahrettin (varsayılan) ya da fettah; ikisi de CC0 lisanslı bir veri setiyle eğitilmiştir. Seçmek için TTS_SES=fettah
+const TTS_VOICE = (process.env.TTS_SES || '').toLowerCase() === 'fettah' ? 'fettah' : 'fahrettin';
+const TTS_NAME = `vits-piper-tr_TR-${TTS_VOICE}-medium`;
+const TTS_DIR = path.join(DIR, 'ses-modeli');
+const TTS_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${TTS_NAME}.tar.bz2`;
+let tts = null, ttsState = { ready: false, why: 'Oyunun sesi hazırlanıyor…', voice: TTS_VOICE }, ttsChain = Promise.resolve();
+const ttsCache = new Map();
+function ttsStatus(ready, why) { ttsState = { ready, why, voice: TTS_VOICE }; console.log(`[ses] ${ready ? `hazır (${TTS_VOICE})` : why}`); broadcast({ type: 'tts', ...ttsState }); }
+async function ttsInit() {
+  let sherpa;
+  try { sherpa = createRequire(import.meta.url)('sherpa-onnx-node'); }
+  catch { return ttsStatus(false, 'Ses paketi kurulu değil: klasörde npm install çalıştır.'); }
+  const md = path.join(TTS_DIR, TTS_NAME), onnx = path.join(md, `tr_TR-${TTS_VOICE}-medium.onnx`);
+  if (!existsSync(onnx)) {
+    const tmp = path.join(TTS_DIR, 'indirilen-ses.tar.bz2');
+    try {
+      ttsStatus(false, 'Türkçe ses modeli ilk kez indiriliyor (yaklaşık 65 MB), biraz bekle…');
+      await mkdir(TTS_DIR, { recursive: true });
+      const r = await fetch(TTS_URL);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      await writeFile(tmp, Buffer.from(await r.arrayBuffer()));
+      await new Promise((ok, no) => execFile('tar', ['-xjf', tmp, '-C', TTS_DIR], e => (e ? no(e) : ok())));
+    } catch (e) {
+      return ttsStatus(false, `Ses modeli indirilemedi (${firstLine(e)}). İnternet bağlantısını kontrol edip oyunu yeniden başlat.`);
+    } finally { await unlink(tmp).catch(() => {}); }
+  }
+  try {
+    tts = new sherpa.OfflineTts({
+      model: { vits: { model: onnx, tokens: path.join(md, 'tokens.txt'), dataDir: path.join(md, 'espeak-ng-data') }, numThreads: 2, provider: 'cpu' },
+      maxNumSentences: 2
+    });
+    ttsStatus(true, '');
+  } catch (e) { tts = null; ttsStatus(false, `Ses motoru başlatılamadı (${firstLine(e)}).`); }
+}
+// 16 bit mono WAV
+function wav(samples, rate) {
+  const n = samples.length, b = Buffer.alloc(44 + n * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
+  b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(samples[i] * 0.9 * 32767))), 44 + i * 2);
+  return b;
+}
+// GET /api/ses?t=metin → konuşma (WAV). Aynı cümle tekrar istenirse önbellekten gelir.
+async function speak(req, res) {
+  const t = String(new URL(req.url, 'http://localhost').searchParams.get('t') || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!tts || !t) { res.writeHead(503); return res.end(); }
+  try {
+    let buf = ttsCache.get(t);
+    if (!buf) {
+      // Sırayla üret: aynı anda birden çok üretim motoru yormasın
+      const job = ttsChain.then(() => tts.generateAsync({ text: t, sid: 0, speed: 1.05 }));
+      ttsChain = job.catch(() => {});
+      const a = await job;
+      buf = wav(a.samples, a.sampleRate);
+      ttsCache.set(t, buf);
+      if (ttsCache.size > 60) ttsCache.delete(ttsCache.keys().next().value);
+    }
+    res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': buf.length, 'Cache-Control': 'no-store' });
+    res.end(buf);
+  } catch (e) { console.error('[ses]', firstLine(e)); res.writeHead(500); res.end(); }
+}
+
 // Oyun sayfası buradan bağlanır
 wss.on('connection', ws => {
   ws.send(JSON.stringify(lastStatus));
   ws.send(JSON.stringify({ type: 'ai', ...aiState, model: AI_MODEL }));
+  ws.send(JSON.stringify({ type: 'tts', ...ttsState }));
   ws.on('message', raw => {
     let m;
     try { m = JSON.parse(raw); } catch { return; }
@@ -266,5 +336,6 @@ wss.on('connection', ws => {
 
 server.listen(PORT, HOST, () => {
   console.log(`Oyun hazır: http://localhost:${PORT}`);
+  ttsInit();
   if (process.argv[2]) connect(process.argv[2]);
 });
