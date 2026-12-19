@@ -181,7 +181,7 @@ setInterval(() => {
 
 // ---------- Yapay zekâlı sunucu (Claude) ----------
 // Kimlik: "ant auth login" ile tarayıcıdan giriş ya da ANTHROPIC_API_KEY; ikisi de yoksa claude-anahtar.txt okunur.
-const AI_MODEL = process.env.CLAUDE_MODEL || 'claude-opus-5-5';
+const AI_MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5'; // hızlı ve ucuz; daha zengin cümle için CLAUDE_MODEL=claude-opus-5-5
 const AI_GAP_MS = Number(process.env.AI_ARALIK_MS) || 4000; // iki istek arasında en az bu kadar beklenir (maliyet sınırı)
 const AI_SYSTEM = `Sen TikTok canlı yayınındaki bir bilgi yarışmasının enerjik, sıcak ve esprili sunucususun. Adın kullanıcı mesajındaki "sunucu" alanındadır.
 Her mesajda oyunda az önce olan bir olay ve oyunun durumu JSON olarak gelir. Bu olay için canlı yayında yüksek sesle söylenecek TEK bir replik yaz.

@@ -26,6 +26,7 @@ h1{font:800 clamp(32px,4vw,44px)/1.05 'Baloo 2',Nunito,sans-serif;margin:0 0 8px
 .st[data-s=online] .dot{background:#3ee08f}.st[data-s=error] .dot,.st[data-s=offline] .dot,.st[data-s=off] .dot{background:#ff4d5e}.st[data-s=connecting] .dot{background:#7cc4ff}.st[data-s=retrying] .dot,.st[data-s=waiting] .dot{background:#ffb020}
 #net{position:fixed;top:10px;left:10px;z-index:3;max-width:min(560px,calc(100vw - 20px));padding:8px 14px;border-radius:12px;background:#e11d48;color:#fff;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #net[data-s=waiting]{background:#b45309}
+#noVoice{position:fixed;left:10px;bottom:62px;z-index:3;max-width:min(520px,calc(100vw - 20px));padding:10px 14px;border-radius:12px;background:#e11d48;color:#fff;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #unlock{position:fixed;left:10px;bottom:10px;z-index:3;background:#ffd23f;color:#3a2600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 output{font-weight:800;color:var(--ink)}
 .card{background:var(--card);border-radius:16px;padding:16px 18px}
@@ -270,6 +271,7 @@ body.stream #exit{display:block}
 <button id="exit" aria-label="Yayın görünümünden çık">Paneli göster</button>
 <div id="net" role="status" hidden></div>
 <button id="unlock" hidden>Ses kapalı: açmak için bir kez tıkla</button>
+<div id="noVoice" role="status" hidden>Sunucunun sesi yok: bu tarayıcıda Türkçe ses bulunamadı. Oyunu Microsoft Edge ile aç (baslat.bat bunu kendisi yapar).</div>
 
 <script>
 {
@@ -2123,7 +2125,7 @@ function start(d) {
   for (const o of d.pl || []) { const p = join({id: o.id, name: o.name, bot: o.bot}); Object.assign(p, {score: o.score, streak: o.streak, out: o.out, team: o.team || 0, coins: o.coins || 0}); if (o.out) p.fall = 1; if (o.bot) botN++; }
   if (location.hash === '#yayin') stream(true);
   sync(); syncRec(); recLoad();
-  setInterval(() => { syncLB(); syncRec(); netBadge(); $('unlock').hidden = !LOCAL || (ac && ac.state === 'running'); }, 1000); setInterval(recSave, 8000);
+  setInterval(() => { syncLB(); syncRec(); netBadge(); $('unlock').hidden = !LOCAL || (ac && ac.state === 'running'); $('noVoice').hidden = !LOCAL || !cfg.host || !cfg.hostVoice || !!trVoice || S.time < 3; }, 1000); setInterval(recSave, 8000);
   addEventListener('pagehide', () => { recSave(); });
   resize(); requestAnimationFrame(frame);
   wsOpen();

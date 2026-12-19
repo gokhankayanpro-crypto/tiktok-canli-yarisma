@@ -118,16 +118,15 @@ Panelde **Sunucu** bölümünde durumu görürsün ("Yapay zekâ hazır" ya da n
 
 **Model ve maliyet:**
 
-- **Model:** Varsayılan Claude Opus 5.5, düşük efor ayarında. İki istek arasında en az 4 saniye beklenir.
-- **Maliyet:** Kaba tahminle cümle başına 1 sentten az, saatte yaklaşık 1–3 dolar.
-- **Daha ucuz ve hızlı seçenek:** Claude Haiku 5.5 kullanmak istersen başlatmadan önce `CLAUDE_MODEL=claude-haiku-5-5` ayarla (Windows'ta `baslat.bat` içine `set CLAUDE_MODEL=claude-haiku-5-5` satırı). Haiku çok daha ucuzdur ama cümleleri daha sade olabilir.
-- **İstek aralığı:** `AI_ARALIK_MS` ile değişir.
-- **Reddedilen istekler:** Claude bir cümleyi güvenlik sebebiyle reddederse istek otomatik olarak uygun bir modelde yeniden denenir (Opus 5.5 için açık).
+- **Model:** Varsayılan Claude Haiku 5.5. Hızlı ve çok ucuz: kaba tahminle cümle başına binde birkaç sent, saatte yaklaşık 5 sent.
+- **İstek aralığı:** İki istek arasında en az 4 saniye beklenir; `AI_ARALIK_MS` ile değişir.
+- **Daha zengin cümleler için:** Başlatmadan önce `CLAUDE_MODEL=claude-opus-5-5` ayarla (Windows'ta `baslat.bat` içine `set CLAUDE_MODEL=claude-opus-5-5` satırı). Opus saatte yaklaşık 1–3 dolar tutar. Opus seçiliyken, Claude bir cümleyi güvenlik sebebiyle reddederse istek otomatik olarak uygun bir modelde yeniden denenir.
 
 ## Sunucunun sesi
 
 - **Hangi ses:** Sesli konuşma tarayıcının Türkçe sesini kullanır. En doğal ses Microsoft Edge'dedir: Edge'in ücretsiz "Emel" ve "Ahmet" doğal Türkçe sesleri kendiliğinden seçilir. `baslat.bat` oyunu bu yüzden Edge ile açar.
-- **Chrome'da:** Chrome'da çoğu zaman Türkçe ses yoktur; o zaman sunucu yalnızca yazıyla konuşur. Panel bunu bildirir.
+- **Chrome'da:** Chrome'da çoğu zaman Türkçe ses yoktur; o zaman sunucu yalnızca yazıyla konuşur. Oyun ekranın sol altında kırmızı bir uyarıyla bunu bildirir.
+- **Yapay zekâdan bağımsız:** Ses yapay zekâya bağlı değildir; Claude girişi olmasa da sunucu hazır cümlelerini sesli okur.
 - **Ses seçimi:** Panelin **Sunucu** bölümünden sesi seçebilir, **Sunucuyu dene** ile hemen dinleyebilirsin.
 - **Müzik kısılır:** Sunucu konuşurken arka plan müziği ve şarkı klibi kısılır, susunca eski seviyesine döner.
 - **İlk tıklama:** Tarayıcı ilk tıklamadan önce ses çalmaya izin vermez; oyunu açınca sol alttaki sarı düğmeye bir kez tıkla.
